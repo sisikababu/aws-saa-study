@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS SAA-C03 全サービスマップ</title>
+<style>
+:root {
+  --bg: #0d1117; --surface: #161b22; --border: #30363d; --text: #e6edf3; --text-dim: #8b949e;
+  --compute: #FF9900; --storage: #3ECF8E; --db: #4A90D9; --network: #A371F7;
+  --security: #F85149; --mgmt: #39D2C0; --integration: #DB61A2; --analytics: #F0C000;
+  --deploy: #56D4DD; --cost: #7EE787;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); padding:20px; }
+
+.header { text-align:center; margin-bottom:30px; }
+.header h1 { font-size:2rem; margin-bottom:8px; background:linear-gradient(135deg,#FF9900,#F85149,#A371F7); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.header .subtitle { color:var(--text-dim); font-size:0.95rem; }
+.header .exam-info { display:flex; justify-content:center; gap:16px; margin-top:12px; flex-wrap:wrap; }
+.header .exam-badge { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:6px 14px; font-size:0.8rem; }
+.header .exam-badge strong { color:#FF9900; }
+
+nav { display:flex; justify-content:center; gap:8px; margin-bottom:24px; flex-wrap:wrap; }
+nav a { color:var(--text-dim); background:var(--surface); border:1px solid var(--border); padding:6px 14px; border-radius:6px; text-decoration:none; font-size:0.85rem; transition:all .2s; }
+nav a:hover, nav a.active { color:var(--text); border-color:var(--compute); }
+
+.categories { display:flex; flex-direction:column; gap:24px; max-width:1400px; margin:0 auto; }
+
+.category { background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+.category-header { padding:14px 20px; display:flex; align-items:center; gap:10px; border-bottom:1px solid var(--border); }
+.category-header .icon { font-size:1.4rem; }
+.category-header h2 { font-size:1.1rem; font-weight:600; }
+.category-header .count { color:var(--text-dim); font-size:0.8rem; margin-left:auto; }
+.category-header .weight { font-size:0.75rem; padding:3px 8px; border-radius:4px; font-weight:600; }
+
+.services { display:grid; grid-template-columns:repeat(auto-fill,minmax(380px,1fr)); gap:1px; background:var(--border); }
+.service { background:var(--surface); padding:14px 16px; transition:background .2s; }
+.service:hover { background:#1c2333; }
+.service-name { font-weight:600; font-size:0.95rem; margin-bottom:4px; }
+.service-desc { font-size:0.85rem; color:var(--text); line-height:1.6; margin-bottom:6px; }
+.service-detail { font-size:0.8rem; color:var(--text-dim); line-height:1.6; margin-bottom:6px; }
+.service-detail li { margin-bottom:2px; }
+.service-tip { font-size:0.78rem; color:var(--text-dim); margin-top:6px; padding:8px 10px; border-radius:6px; background:rgba(88,166,255,0.05); border:1px solid rgba(88,166,255,0.1); }
+.service-tip strong { font-weight:600; color:var(--text); }
+.service-tip .exam { color:var(--security); font-weight:600; }
+
+.legend { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; margin-bottom:20px; }
+.legend-item { display:flex; align-items:center; gap:6px; font-size:0.8rem; color:var(--text-dim); }
+.legend-dot { width:10px; height:10px; border-radius:50%; }
+
+@media print {
+  :root { --bg:#fff; --surface:#fff; --border:#ddd; --text:#000; --text-dim:#555; }
+  body { padding:10px; font-size:11px; }
+  .service { break-inside:avoid; }
+  nav { display:none; }
+}
+@media (max-width:600px) {
+  .services { grid-template-columns:1fr; }
+  .header h1 { font-size:1.5rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>AWS SAA-C03 全サービスマップ</h1>
+  <p class="subtitle">Solutions Architect Associate 試験範囲の全サービスを一覧</p>
+  <div class="exam-info">
+    <span class="exam-badge"><strong>30%</strong> セキュア設計</span>
+    <span class="exam-badge"><strong>26%</strong> 回復力設計</span>
+    <span class="exam-badge"><strong>24%</strong> 高パフォーマンス</span>
+    <span class="exam-badge"><strong>20%</strong> コスト最適化</span>
+  </div>
+</div>
+
+<nav>
+  <a href="aws_saa_map.html" class="active">全サービスマップ</a>
+  <a href="aws_saa_compare.html">比較チートシート</a>
+  <a href="aws_saa_flow.html">選択フローチャート</a>
+  <a href="aws_saa_scenarios.html">シナリオ集</a>
+  <a href="aws_saa_patterns.html">構成パターン</a>
+  <a href="aws_saa_drill.html">学習ドリル</a>
+</nav>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:var(--compute)"></div>コンピュート</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--storage)"></div>ストレージ</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--db)"></div>データベース</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--network)"></div>ネットワーク</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--security)"></div>セキュリティ</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--mgmt)"></div>監視・管理</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--integration)"></div>アプリ統合</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--analytics)"></div>分析</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--deploy)"></div>デプロイ</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--cost)"></div>コスト管理</div>
+</div>
+
+<div class="categories">
+
+<!-- ═══════ コンピューティング ═══════ -->
+<div class="category">
+  <div class="category-header" style="border-left:4px solid var(--compute)">
+    <span class="icon">&#9881;</span>
+    <h2 style="color:var(--compute)">コンピューティング</h2>
+    <span class="count">10 services</span>
+  </div>
+  <div class="services">
+    <div class="service">
+      <div class="service-name" style="color:var(--compute)">Amazon EC2</div>
+      <div class="service-desc">AWS上に仮想サーバー（インスタンス）を立てるサービス。OS・ミドルウェア・アプリまで完全に制御できる、最も基本的なコンピュートサービス。</div>
+      <div class="service-detail">
+        <strong>インスタンスタイプ:</strong> M(汎用) / C(CPU最適化) / R(メモリ最適化) / I,D(ストレージ最適化) / G,P(GPU)<br>
+        <strong>購入オプション:</strong> オンデマンド(従量) / RI(1-3年予約,最大75%割引) / スポット(最大90%割引,中断あり) / Savings Plans(柔軟な割引) / Dedicated Host(物理ホスト占有,ライセンス要件)
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「中断OK+最安」→<strong>スポット</strong> / 「ホスト占有+ライセンス」→<strong>Dedicated Host</strong> / 「24/365+割引」→<strong>RI or Savings Plans</strong></div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--compute)">EC2 Auto Scaling</div>
+      <div class="service-desc">CPU使用率やリクエスト数などに応じて、EC2インスタンスの台数を自動で増減させるサービス。ALBと組み合わせて高可用性Webアプリを構築する定番。</div>
+      <div class="service-detail">
+        <strong>スケーリングポリシー4種:</strong><br>
+        ・ターゲット追跡: 「CPU使用率70%を維持」のように目標値を指定<br>
+        ・ステップ: アラームの段階に応じて増減量を変える<br>
+        ・シンプル: 1つのアラームに対して固定数の増減<br>
+        ・スケジュール: 「平日9時にスケールアウト、18時にスケールイン」
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「CPU70%維持」→<strong>ターゲット追跡</strong> / 「平日だけ起動」→<strong>スケジュール</strong><br>クールダウン期間でスケーリング暴走を防ぐ。ヘルスチェックはEC2/ELBの2種</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--compute)">AWS Lambda</div>
+      <div class="service-desc">サーバーを一切管理せずにコードを実行できるサーバーレスサービス。S3へのアップロードやAPI Gatewayのリクエストなど、イベントをトリガーに自動実行される。</div>
+      <div class="service-detail">
+        <strong>制約:</strong> 最大実行時間<strong>15分</strong> / メモリ128MB〜10GB / デプロイパッケージ最大250MB(展開後)<br>
+        <strong>課金:</strong> リクエスト数 + 実行時間(メモリ量 x 秒数) / 無料枠: 月100万リクエスト<br>
+        <strong>コールドスタート対策:</strong> Provisioned Concurrencyで事前にインスタンスを温めておく
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「短時間処理」「イベント駆動」「管理不要」→<strong>Lambda</strong> / 15分超え→Batch or Fargate<br>API Gateway + Lambda = サーバーレスの定番パターン</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--compute)">Amazon ECS</div>
+      <div class="service-desc">Dockerコンテナの実行・管理・スケーリングを行うオーケストレーションサービス。AWSサービスとの統合が深く、AWS環境でコンテナを動かす第一選択。</div>
+      <div class="service-detail">
+        <strong>起動タイプ2種:</strong><br>
+        ・<strong>EC2起動タイプ:</strong> 自分でEC2クラスターを管理。GPUやカスタムAMIが使える<br>
+        ・<strong>Fargate起動タイプ:</strong> サーバーレス。インフラ管理不要だがEC2型より高コスト<br>
+        <strong>構成要素:</strong> タスク定義(コンテナ設定) → サービス(稼働数管理) → クラスター(論理グループ)
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「コンテナ + AWS統合を重視」→<strong>ECS</strong> / 「K8s互換」→EKS<br>ECS vs EKSで迷ったら<strong>Kubernetes要件の有無</strong>で判断</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--compute)">Amazon EKS</div>
+      <div class="service-desc">Kubernetesのコントロールプレーンをマネージドで提供するサービス。K8sのエコシステム（Helm, kubectl等）をそのまま使える。マルチクラウドやオンプレK8sからの移行に最適。</div>
+      <div class="service-detail">
+        ・Kubernetesと100%互換、既存K8sマニフェストをそのまま利用可能<br>
+        ・Fargate or EC2ノードグループで起動<br>
+        ・EKS Anywhere: オンプレミスでもK8sクラスターを管理可能
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「Kubernetes互換」「K8sのスキル/ツールを活かしたい」「マルチクラウド移植性」→<strong>EKS</strong></div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--compute)">AWS Fargate</div>
+      <div class="service-desc">ECSやEKSのコンテナを、EC2インスタンスを意識せずに実行できるサーバーレスコンピュートエンジン。ホストの管理・パッチ適用・スケーリングが全自動。</div>
+      <div class="service-detail">
+        ・CPU/メモリの組み合わせを指定するだけでコンテナが起動<br>
+        ・EC2起動タイプより<strong>コストは高い</strong>が、運用負荷がゼロに近い<br>
+        ・タスクごとにENI(ネットワークインターフェース)が割り当てられる
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「コンテナ + 管理の手間を最小化」「サーバーレスでコンテナ」→<strong>Fargate</strong></div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--compute)">Elastic Beanstalk</div>
+      <div class="service-desc">WebアプリやAPIのデプロイ・スケーリング・管理を自動化するPaaS。開発者はアプリコードだけ用意すれば、裏でEC2/ELB/Auto Scaling/RDS等を自動構成してくれる。</div>
+      <div class="service-detail">
+        ・対応言語: Java, .NET, PHP, Node.js, Python, Ruby, Go, Docker<br>
+        ・プラットフォーム管理(OS/ランタイム更新)はAWSが担当<br>
+        ・内部でCloudFormationを使用してリソースを管理<br>
+        ・基盤のリソース（EC2等）に直接アクセスも可能
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「最小限の管理でWebアプリをデプロイ」「PaaS」→<strong>Beanstalk</strong><br>CloudFormation=インフラ全体の細かい制御、Beanstalk=Webアプリの手軽なデプロイ</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--compute)">Amazon Lightsail</div>
+      <div class="service-desc">小規模なWebサイトやアプリを、月額固定料金で簡単に立ち上げられるシンプルなVPS。EC2より設定が少なく、WordPress等のブループリントが用意されている。</div>
+      <div class="service-detail">
+        ・月額固定料金（コンピュート/ストレージ/転送量込み）<br>
+        ・WordPress, LAMP, Node.js等のブループリントあり<br>
+        ・EC2に比べて機能は限定的だが、圧倒的にシンプル
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「簡単・安い・小規模」→<strong>Lightsail</strong>。SAA試験では深く出ないが<strong>選択肢の消去法</strong>で登場する</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--compute)">AWS Batch</div>
+      <div class="service-desc">大量のバッチコンピューティングジョブを効率的に実行するサービス。ジョブキューとコンピュート環境を自動管理し、ジョブ量に応じて最適なリソースを割り当てる。</div>
+      <div class="service-detail">
+        ・ジョブ定義(Docker) → ジョブキューに投入 → コンピュート環境で自動実行<br>
+        ・EC2/Fargate/スポットインスタンスを自動選択<br>
+        ・Lambdaの15分制限を超える長時間バッチ処理に最適
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「大量バッチ処理」「15分超え」「ジョブのスケジューリング」→<strong>Batch</strong><br>短時間イベント→Lambda、長時間バッチ→Batch</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--compute)">AWS Outposts</div>
+      <div class="service-desc">AWSのインフラ（サーバー/ストレージ）を物理的にオンプレミスに設置するサービス。AWS APIをローカルで使え、超低レイテンシーやデータ居住要件に対応。</div>
+      <div class="service-detail">
+        ・AWSが機器を配送・設置・保守（フルマネージド）<br>
+        ・EC2, EBS, S3, RDS, ECS, EKS等がオンプレで動作<br>
+        ・AWSリージョンと接続して一元管理
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「低レイテンシーでオンプレ連携」「データを国内に保持（データレジデンシー）」「ハイブリッドクラウド」→<strong>Outposts</strong></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ ストレージ ═══════ -->
+<div class="category">
+  <div class="category-header" style="border-left:4px solid var(--storage)">
+    <span class="icon">&#128451;</span>
+    <h2 style="color:var(--storage)">ストレージ</h2>
+    <span class="count">9 services</span>
+  </div>
+  <div class="services">
+    <div class="service">
+      <div class="service-name" style="color:var(--storage)">Amazon S3</div>
+      <div class="service-desc">HTTP経由でアクセスするオブジェクトストレージ。容量無制限、1オブジェクト最大5TB。静的Webホスティング、バックアップ、データレイクなど万能。</div>
+      <div class="service-detail">
+        <strong>ストレージクラス:</strong> Standard / IA(低頻度) / One Zone-IA / Glacier Instant / Glacier Flexible / Deep Archive / Intelligent-Tiering(自動最適化)<br>
+        <strong>暗号化:</strong> SSE-S3(S3管理) / SSE-KMS(監査可能) / SSE-C(顧客提供キー)<br>
+        <strong>機能:</strong> バージョニング / ライフサイクルポリシー / クロスリージョンレプリケーション(CRR) / オブジェクトロック / イベント通知
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> ライフサイクルポリシー(自動クラス移行)、暗号化方式の選択(監査→SSE-KMS)、CRR(DR用)、「最小コスト長期保存」→<strong>Deep Archive</strong>、「パターン不明」→<strong>Intelligent-Tiering</strong></div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--storage)">S3 Glacier</div>
+      <div class="service-desc">アーカイブ専用の低コストストレージ。取得に時間がかかる代わりに非常に安い。コンプライアンスや法規制による長期データ保持に最適。</div>
+      <div class="service-detail">
+        <strong>3つのティア:</strong><br>
+        ・<strong>Glacier Instant Retrieval:</strong> ミリ秒で取得。四半期に1回程度のアクセス<br>
+        ・<strong>Glacier Flexible Retrieval:</strong> 数分〜12時間。年1-2回アクセス<br>
+        ・<strong>Glacier Deep Archive:</strong> 12時間。最安。年1回以下のアクセス
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 取り出し時間とコストのトレードオフ。「7-10年保存,ほぼアクセスなし」→<strong>Deep Archive</strong>。S3ライフサイクルポリシーで自動移行が定番</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--storage)">Amazon EBS</div>
+      <div class="service-desc">EC2インスタンスにアタッチするブロックストレージ（仮想ディスク）。OSやデータベースのディスクとして使う。スナップショットでバックアップ可能。</div>
+      <div class="service-detail">
+        <strong>ボリュームタイプ:</strong><br>
+        ・<strong>gp3/gp2:</strong> 汎用SSD。ほとんどのワークロードに対応<br>
+        ・<strong>io2/io1:</strong> プロビジョンドIOPS SSD。DB等の高IO要件向け。Multi-Attach対応(io1/io2)<br>
+        ・<strong>st1:</strong> スループット最適化HDD。ビッグデータ/ログ処理<br>
+        ・<strong>sc1:</strong> コールドHDD。アクセス頻度が低い大容量データ
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> <strong>単一AZに紐づく</strong>(マルチAZ不可)。「高IOPS DB」→<strong>io2</strong>、「ログ/ビッグデータ」→<strong>st1</strong>。スナップショットはS3に保存(増分バックアップ)</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--storage)">Amazon EFS</div>
+      <div class="service-desc">複数のEC2インスタンスから同時にマウントできるマネージドNFSファイルシステム。容量は自動拡張/縮小。マルチAZ対応で高可用性。</div>
+      <div class="service-detail">
+        ・NFSv4プロトコル / <strong>Linux専用</strong>（Windows不可 → FSx for Windowsを使う）<br>
+        ・ストレージクラス: Standard / IA(低頻度) / ライフサイクル管理で自動移行<br>
+        ・パフォーマンスモード: 汎用(デフォルト) / Max I/O(大規模並列)
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「複数EC2からの共有アクセス」「NFS」→<strong>EFS</strong>。EBSは基本1EC2に紐づく。Windowsなら<strong>FSx for Windows</strong></div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--storage)">Amazon FSx</div>
+      <div class="service-desc">特定のファイルシステムプロトコルに対応したフルマネージドファイルストレージ。用途別に4種類ある。</div>
+      <div class="service-detail">
+        ・<strong>FSx for Windows File Server:</strong> SMBプロトコル、Active Directory統合。Windowsファイル共有<br>
+        ・<strong>FSx for Lustre:</strong> HPCや機械学習向け高性能FS。S3と透過的に連携可能<br>
+        ・<strong>FSx for NetApp ONTAP:</strong> マルチプロトコル(NFS/SMB/iSCSI)<br>
+        ・<strong>FSx for OpenZFS:</strong> Linux向け高性能FS
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「Windows共有」「SMB」「AD統合」→<strong>FSx Windows</strong> / 「HPC」「機械学習」「S3連携」→<strong>FSx Lustre</strong></div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--storage)">Storage Gateway</div>
+      <div class="service-desc">オンプレミスのアプリケーションからAWSストレージ（S3/EBS/Glacier）にシームレスにアクセスするためのハイブリッド接続サービス。ローカルキャッシュで低レイテンシー。</div>
+      <div class="service-detail">
+        <strong>3種類:</strong><br>
+        ・<strong>File Gateway:</strong> NFS/SMB → S3。ファイル共有のクラウド拡張。最頻出<br>
+        ・<strong>Volume Gateway:</strong> iSCSI → EBS Snapshots。Cached(キャッシュ)とStored(全データローカル)の2モード<br>
+        ・<strong>Tape Gateway:</strong> 仮想テープライブラリ → S3/Glacier。テープバックアップの置き換え
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「オンプレのバックアップをAWSに」→<strong>Storage Gateway</strong>。<strong>常時ハイブリッド接続</strong>=Storage GW、一括転送/移行=DataSync</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--storage)">Snow Family</div>
+      <div class="service-desc">ネットワーク経由では時間がかかりすぎる大量データを、物理デバイスで運搬してAWSに移行するサービス。一部はエッジコンピューティングにも対応。</div>
+      <div class="service-detail">
+        ・<strong>Snowcone:</strong> 8-14TB。持ち運び可能な小型デバイス<br>
+        ・<strong>Snowball Edge:</strong> 80TB。エッジコンピューティング(Lambda/EC2互換)も実行可能<br>
+        ・<strong>Snowmobile:</strong> 100PB。コンテナトラックで運搬する超大容量
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「ネットワーク転送で1週間以上」「10TB超」→<strong>Snow Family</strong>検討。目安: 100Mbpsで50TB≒46日 → Snowball Edgeの方が速い</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--storage)">AWS Backup</div>
+      <div class="service-desc">EC2/EBS/RDS/DynamoDB/EFS/FSx等、複数AWSサービスのバックアップを一元管理するサービス。バックアッププラン（スケジュール・保持期間）をポリシーとして定義。</div>
+      <div class="service-detail">
+        ・バックアッププランで自動スケジュール設定<br>
+        ・クロスリージョンバックアップ / クロスアカウントバックアップ対応<br>
+        ・AWS Organizations と統合してマルチアカウントのバックアップポリシーを一元管理
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「複数サービスのバックアップポリシーを一元化」「コンプライアンス要件でバックアップを自動化」→<strong>AWS Backup</strong></div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--storage)">AWS DataSync</div>
+      <div class="service-desc">オンプレミスのNFS/SMBサーバーからS3/EFS/FSxへ、高速・自動でデータを転送するサービス。定期的なデータ同期や一括移行に使う。</div>
+      <div class="service-detail">
+        ・ネットワーク経由で最大10Gbpsのスループット<br>
+        ・自動でデータ検証（整合性チェック）<br>
+        ・スケジュール設定で定期的な差分同期が可能<br>
+        ・オンプレにDataSyncエージェントをインストールして使用
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> <strong>Storage Gateway=常時接続ハイブリッド</strong>（アプリからリアルタイムアクセス）、<strong>DataSync=一括転送/定期同期</strong>（移行プロジェクト）の使い分け</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ データベース ═══════ -->
+<div class="category">
+  <div class="category-header" style="border-left:4px solid var(--db)">
+    <span class="icon">&#128202;</span>
+    <h2 style="color:var(--db)">データベース</h2>
+    <span class="count">9 services</span>
+  </div>
+  <div class="services">
+    <div class="service">
+      <div class="service-name" style="color:var(--db)">Amazon RDS</div>
+      <div class="service-desc">MySQL/PostgreSQL/MariaDB/Oracle/SQL Serverに対応したマネージドRDB。パッチ適用・バックアップ・レプリケーションをAWSが管理。</div>
+      <div class="service-detail">
+        <strong>Multi-AZ:</strong> 同期レプリケーションで別AZにスタンバイ。障害時自動フェイルオーバー。<strong>読取分散ではない</strong><br>
+        <strong>リードレプリカ:</strong> 非同期レプリケーション。読取トラフィックの分散用。最大5台(Aurora15台)<br>
+        <strong>バックアップ:</strong> 自動バックアップ(35日) + 手動スナップショット(無期限)
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> Multi-AZ=<strong>フェイルオーバー用</strong>(可用性)、リードレプリカ=<strong>読取分散用</strong>(パフォーマンス)。この違いは超頻出。Oracle/SQL Server→RDS一択</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--db)">Amazon Aurora</div>
+      <div class="service-desc">AWS独自開発の高性能リレーショナルDB。MySQL5倍・PostgreSQL3倍のスループット。自動で3AZに6コピーのストレージ、最大128TB自動拡張。</div>
+      <div class="service-detail">
+        <strong>Aurora Serverless:</strong> 使用量に応じて自動スケール。断続的/予測不能なワークロードに最適<br>
+        <strong>Aurora Global Database:</strong> 最大5つのセカンダリリージョンに1秒以内のレプリケーション<br>
+        <strong>リードレプリカ:</strong> 最大15台。フェイルオーバーターゲットとしても機能
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「高可用性RDB+コスト最適化」→<strong>Aurora</strong> / 「使用頻度が不規則」→<strong>Aurora Serverless</strong> / 「クロスリージョンDR」→<strong>Global Database</strong></div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--db)">Amazon DynamoDB</div>
+      <div class="service-desc">フルマネージドNoSQLデータベース。キーバリュー/ドキュメント型。1桁ミリ秒のレイテンシーで無限にスケール。サーバーレスで容量やスループットの管理不要。</div>
+      <div class="service-detail">
+        <strong>キャパシティモード:</strong> オンデマンド(自動) / プロビジョンド(予約,Auto Scaling対応)<br>
+        <strong>DAX:</strong> DynamoDB専用インメモリキャッシュ。マイクロ秒の応答時間<br>
+        <strong>グローバルテーブル:</strong> マルチリージョンのアクティブ-アクティブレプリケーション<br>
+        <strong>ストリーム:</strong> テーブル変更をリアルタイムキャプチャ(Lambda連携等)
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「キーバリュー」「ミリ秒」「サーバーレスDB」「セッション管理」→<strong>DynamoDB</strong>。複雑なJOIN/トランザクション→RDS/Aurora</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--db)">Amazon ElastiCache</div>
+      <div class="service-desc">Redis/Memcachedのフルマネージドインメモリキャッシュサービス。データベースの読取負荷軽減やセッション管理、リアルタイムランキングなどに使う。</div>
+      <div class="service-detail">
+        <strong>Redis:</strong> レプリケーション、永続化、ソート済みセット、Pub/Sub、Multi-AZ。高機能<br>
+        <strong>Memcached:</strong> マルチスレッド、シンプル、スケールアウト向き。永続化なし
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「DBの読取負荷軽減」「セッション管理」→<strong>ElastiCache</strong>。「高可用性/永続化/ランキング」→<strong>Redis</strong>、「シンプルなキャッシュのみ」→<strong>Memcached</strong></div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--db)">Amazon Redshift</div>
+      <div class="service-desc">ペタバイト規模のデータウェアハウス。列指向ストレージでSQL分析クエリが高速。BIダッシュボードやバッチ分析レポートの基盤として使う。</div>
+      <div class="service-detail">
+        <strong>Redshift Spectrum:</strong> S3上のデータをRedshiftクラスターにロードせず直接SQLクエリ<br>
+        <strong>Redshift Serverless:</strong> キャパシティ管理不要のサーバーレスオプション<br>
+        ・同時実行スケーリングで急増するクエリに自動対応
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> <strong>OLTP(トランザクション)→RDS/Aurora</strong>、<strong>OLAP(分析)→Redshift</strong>。「大量データの定常的な分析クエリ」「BI」がキーワード</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--db)">Amazon Neptune</div>
+      <div class="service-desc">フルマネージドのグラフデータベース。ノード間の関係性を効率的に格納・クエリする。ソーシャルグラフ、ナレッジグラフ、推薦エンジン、不正検出に最適。</div>
+      <div class="service-detail">
+        ・Property Graph(Apache TinkerPop/Gremlin)とRDF(SPARQL)の両方をサポート<br>
+        ・リードレプリカ最大15台、Multi-AZ対応
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「ソーシャルネットワーク」「推薦エンジン」「不正検出」「<strong>関係性の探索</strong>」→<strong>Neptune</strong></div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--db)">Amazon DocumentDB</div>
+      <div class="service-desc">MongoDB互換のフルマネージドドキュメントデータベース。JSONライクなドキュメントを格納し、柔軟なクエリが可能。MongoDBからの移行先として。</div>
+      <div class="service-detail">
+        ・MongoDB 3.6/4.0/5.0互換API<br>
+        ・ストレージは自動で3AZに6コピー、最大64TB
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「MongoDB互換」「ドキュメント型NoSQL」→<strong>DocumentDB</strong>。DynamoDB=キーバリュー型、DocumentDB=ドキュメント(JSON)型</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--db)">Amazon QLDB</div>
+      <div class="service-desc">台帳（レジャー）データベース。全ての変更履歴がイミュータブル（変更不可）に記録され、暗号的に検証可能。監査やコンプライアンス要件に対応。</div>
+      <div class="service-detail">
+        ・すべてのデータ変更はイミュータブルなジャーナルに記録<br>
+        ・SHA-256ハッシュチェーンで改ざん防止を暗号的に検証<br>
+        ・中央集権型（ブロックチェーンとは異なる）。分散台帳→Managed Blockchain
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「変更履歴の<strong>改ざん防止</strong>」「<strong>監査証跡</strong>」「イミュータブルな記録」→<strong>QLDB</strong></div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--db)">Amazon Keyspaces</div>
+      <div class="service-desc">Apache Cassandra互換のフルマネージドデータベース。既存のCassandraアプリケーションをコード変更なしで移行可能。サーバーレスで容量自動拡張。</div>
+      <div class="service-detail">
+        ・CQL(Cassandra Query Language)互換<br>
+        ・オンデマンド/プロビジョンドキャパシティ
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「Cassandra互換」「Cassandraの移行」→<strong>Keyspaces</strong>。深くは出ないが選択肢として登場</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ ネットワーク ═══════ -->
+<div class="category">
+  <div class="category-header" style="border-left:4px solid var(--network)">
+    <span class="icon">&#127760;</span>
+    <h2 style="color:var(--network)">ネットワーク</h2>
+    <span class="count">11 services</span>
+  </div>
+  <div class="services">
+    <div class="service">
+      <div class="service-name" style="color:var(--network)">Amazon VPC</div>
+      <div class="service-desc">AWS内に論理的に分離された仮想ネットワークを構築するサービス。サブネット分割、ルーティング、アクセス制御を自分で設計する。全てのAWSリソースの基盤。</div>
+      <div class="service-detail">
+        <strong>構成要素:</strong> サブネット(パブリック/プライベート) / ルートテーブル / Internet Gateway(IGW) / NAT Gateway / NACL / セキュリティグループ(SG)<br>
+        <strong>NACL:</strong> サブネットレベル、<strong>ステートレス</strong>(in/out両方ルール必要)、番号順に評価<br>
+        <strong>SG:</strong> インスタンスレベル、<strong>ステートフル</strong>(戻りトラフィックは自動許可)、全ルール評価
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> パブリック/プライベートサブネット設計、NAT GW(プライベート→インターネットのアウトバウンドのみ)、<strong>NACL=ステートレス vs SG=ステートフル</strong>の違い</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--network)">VPCエンドポイント</div>
+      <div class="service-desc">VPC内からAWSサービス(S3, DynamoDB等)へ、インターネットを経由せずにプライベートに接続する仕組み。セキュリティとパフォーマンスの両方が向上。</div>
+      <div class="service-detail">
+        <strong>ゲートウェイエンドポイント:</strong> S3/DynamoDB専用。<strong>無料</strong>。ルートテーブルにエントリ追加<br>
+        <strong>インターフェースエンドポイント(PrivateLink):</strong> その他のAWSサービス用。ENI経由。<strong>有料</strong>
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「インターネット経由せずS3アクセス」→<strong>VPCゲートウェイエンドポイント(無料)</strong>。S3/DynamoDB=ゲートウェイ型、それ以外=インターフェース型</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--network)">Elastic Load Balancing</div>
+      <div class="service-desc">受信トラフィックを複数のターゲット(EC2, コンテナ, Lambda等)に自動分散するサービス。高可用性とスケーラビリティの基盤。</div>
+      <div class="service-detail">
+        <strong>ALB:</strong> L7(HTTP/HTTPS)。パスベース/ホストベースルーティング、WebSocket、Cognito認証統合<br>
+        <strong>NLB:</strong> L4(TCP/UDP)。超低レイテンシー、毎秒数百万リクエスト、静的IP/Elastic IP対応<br>
+        <strong>GWLB:</strong> L3。サードパーティFW/IDS等のアプライアンスを透過的にスケーリング
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「Webアプリ」→<strong>ALB</strong> / 「極低レイテンシー/静的IP/非HTTP」→<strong>NLB</strong> / 「セキュリティアプライアンス」→<strong>GWLB</strong></div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--network)">Amazon CloudFront</div>
+      <div class="service-desc">世界中のエッジロケーションからコンテンツを配信するCDN。静的/動的コンテンツの高速化、DDoS保護(Shield統合)、S3オリジンの保護(OAC)を提供。</div>
+      <div class="service-detail">
+        <strong>OAC(Origin Access Control):</strong> S3バケットを直接公開せず、CloudFront経由のみアクセス許可<br>
+        <strong>Lambda@Edge:</strong> エッジロケーションでカスタムコード実行（リクエスト/レスポンス加工）<br>
+        <strong>CloudFront Functions:</strong> Lambda@Edgeより軽量・高速（ヘッダー操作等）
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「グローバル配信」「S3の静的コンテンツ配信」→<strong>CloudFront</strong>。セキュリティ3点セット: <strong>CloudFront + Shield + WAF</strong></div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--network)">Amazon Route 53</div>
+      <div class="service-desc">高可用性のマネージドDNSサービス。ドメイン登録、DNSルーティング、ヘルスチェックの3機能。DR構成のフェイルオーバーに不可欠。</div>
+      <div class="service-detail">
+        <strong>ルーティングポリシー6種:</strong><br>
+        ・シンプル(1レコード) / 加重(比率分散/カナリア) / レイテンシー(最速リージョンへ)<br>
+        ・<strong>フェイルオーバー</strong>(障害時にセカンダリへ) / 地理的位置(地域別) / マルチバリュー(複数健全リソース)
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「アクティブ-パッシブDR」→<strong>フェイルオーバー+ヘルスチェック</strong>(超頻出) / 「リージョン別に最速応答」→レイテンシー / 「カナリアデプロイ」→加重</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--network)">API Gateway</div>
+      <div class="service-desc">REST API/HTTP API/WebSocket APIの作成・公開・管理を行うフルマネージドサービス。Lambdaと組み合わせてサーバーレスAPIバックエンドを構築する定番。</div>
+      <div class="service-detail">
+        ・スロットリング(レート制限)でAPI保護<br>
+        ・APIレスポンスキャッシュでパフォーマンス向上<br>
+        ・認証: IAM / Cognito User Pool / Lambdaオーソライザー<br>
+        ・ステージ(dev/staging/prod)でバージョン管理
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> <strong>Lambda + API Gateway = サーバーレスの定番</strong>。REST API→API GW、GraphQL→AppSync</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--network)">AWS Direct Connect</div>
+      <div class="service-desc">オンプレミスのデータセンターとAWSを専用線で接続するサービス。インターネットを経由しないため、一貫した帯域幅と低レイテンシーを実現。</div>
+      <div class="service-detail">
+        ・接続速度: 1Gbps / 10Gbps / 100Gbps(専用接続) or 50Mbps〜10Gbps(ホスト接続)<br>
+        ・セットアップに<strong>数週間〜数ヶ月</strong>かかる<br>
+        ・暗号化はデフォルトでは無し（必要ならVPNを重ねる）
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「安定帯域」「低レイテンシー」「ハイブリッド接続」→<strong>Direct Connect</strong>。冗長性には<strong>DX+VPNバックアップ</strong>。すぐ必要→VPN</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--network)">AWS VPN</div>
+      <div class="service-desc">インターネット経由でオンプレミスやリモートユーザーとAWS VPCを暗号化トンネルで接続するサービス。Direct Connectより安価で即座に利用可能。</div>
+      <div class="service-detail">
+        <strong>Site-to-Site VPN:</strong> オンプレミスのルーター⇔AWS VGW(Virtual Private Gateway)で接続<br>
+        <strong>Client VPN:</strong> リモートユーザーのPC/スマホからVPCにアクセス
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「すぐにハイブリッド接続が必要」→<strong>VPN</strong> / 「コスト低く素早く接続」→VPN / 「安定・高帯域」→Direct Connect</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--network)">Transit Gateway</div>
+      <div class="service-desc">複数のVPCとオンプレミスネットワークをハブ&スポーク型で中央接続するサービス。VPCピアリングの1対1接続では管理しきれない大規模環境向け。</div>
+      <div class="service-detail">
+        ・数千のVPCとオンプレミスを接続可能<br>
+        ・ルートテーブルで一元的にルーティング管理<br>
+        ・VPCピアリングは推移的ルーティング不可（A⇔B⇔CでもA→Cは不可）、Transit GWなら可能
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「数十のVPCをフルメッシュ接続」「VPC+オンプレの一元管理」→<strong>Transit Gateway</strong>。2-3個のVPC→VPCピアリングで十分</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--network)">AWS PrivateLink</div>
+      <div class="service-desc">自社のサービス(NLBの裏)を、他のVPCやアカウントにインターネットを経由せずプライベートに公開する仕組み。VPCピアリングとは異なり一方向・特定サービスのみ。</div>
+      <div class="service-detail">
+        ・サービスプロバイダー側: NLBの前にエンドポイントサービスを作成<br>
+        ・コンシューマー側: インターフェースVPCエンドポイントで接続<br>
+        ・VPCのCIDRが重複していても接続可能
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「自社サービスを他VPC/アカウントにプライベート公開」→<strong>PrivateLink</strong>。ピアリング=双方向全通信、PrivateLink=<strong>一方向・特定サービスのみ</strong></div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--network)">Global Accelerator</div>
+      <div class="service-desc">AWSのグローバルネットワーク(バックボーン)を使って、ユーザーのトラフィックを最寄りのエッジから最適なリージョンにルーティングするサービス。固定Anycast IP 2つ付与。</div>
+      <div class="service-detail">
+        ・TCP/UDPトラフィックの最適化（HTTPに限らない）<br>
+        ・固定IPアドレスでDNS伝播を待たずにフェイルオーバー<br>
+        ・CloudFrontと違いキャッシュはしない。ネットワーク層の最適化
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> CloudFront=<strong>コンテンツキャッシュ(HTTP)</strong>、Global Accelerator=<strong>TCP/UDPの最適ルーティング</strong>。「固定IP」「ゲーム/IoT/VoIP」→GA</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ セキュリティ ═══════ -->
+<div class="category">
+  <div class="category-header" style="border-left:4px solid var(--security)">
+    <span class="icon">&#128274;</span>
+    <h2 style="color:var(--security)">セキュリティ・ID</h2>
+    <span class="count">13 services</span>
+    <span class="weight" style="background:rgba(248,81,73,0.2);color:var(--security)">配点30% 最重要</span>
+  </div>
+  <div class="services">
+    <div class="service">
+      <div class="service-name" style="color:var(--security)">AWS IAM</div>
+      <div class="service-desc">AWSリソースへのアクセスを管理する認証・認可サービス。ユーザー/グループ/ロール/ポリシーで「誰が」「何に」「何をできるか」を制御。全てのセキュリティの基盤。</div>
+      <div class="service-detail">
+        <strong>基本原則:</strong> 最小権限の原則（必要最低限の権限のみ付与）<br>
+        <strong>ロール:</strong> EC2やLambdaにAWSサービスへのアクセス権限を付与（アクセスキーをコードに書くのは絶対NG）<br>
+        <strong>ポリシー種類:</strong> アイデンティティベース / リソースベース / SCP / パーミッションバウンダリー
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> EC2からS3等へのアクセスは<strong>必ずIAMロール</strong>。クロスアカウントアクセスもロール+STS AssumeRole。アクセスキーをEC2に置く選択肢は常にNG</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--security)">IAM ポリシー評価</div>
+      <div class="service-desc">複数のポリシーが適用される場合の評価ロジック。「デフォルト拒否→明示的拒否が最優先→明示的許可」の3段階で判定される。</div>
+      <div class="service-detail">
+        <strong>SCP(サービスコントロールポリシー):</strong> Organizations内のアカウントレベルで最大権限を制限するガードレール。権限を付与するのではなく上限を制限<br>
+        <strong>パーミッションバウンダリー:</strong> IAMユーザー/ロールの最大権限を制限。「開発者が自分でロールを作れるが、特定権限は超えられない」
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> SCPで拒否→IAMで許可しても<strong>アクセス不可</strong>。「部門ごとにアクセス制限」→SCP、「開発者の最大権限を制限」→パーミッションバウンダリー</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--security)">AWS STS</div>
+      <div class="service-desc">一時的なセキュリティ認証情報（アクセスキー+シークレットキー+セッショントークン）を発行するサービス。有効期限付きで、長期認証情報より安全。</div>
+      <div class="service-detail">
+        <strong>AssumeRole:</strong> 別のIAMロールの権限を一時的に引き受ける。クロスアカウントアクセスやフェデレーションに使用<br>
+        ・常に一時認証情報を推奨（長期アクセスキーはリスク）
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「別アカウントのリソースにアクセス」→<strong>STS AssumeRole</strong>。外部IdPからのフェデレーション認証にも使用</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--security)">AWS KMS</div>
+      <div class="service-desc">暗号化キーの作成・管理・ローテーションを行うサービス。S3/EBS/RDS等のAWSサービスと統合して、データの暗号化を一元管理。</div>
+      <div class="service-detail">
+        <strong>CMK(カスタマーマスターキー):</strong> AWS管理キー / カスタマー管理キー / AWS所有キー<br>
+        <strong>S3暗号化方式:</strong> SSE-S3(S3管理,簡単) / SSE-KMS(<strong>監査可能</strong>,CloudTrailで追跡) / SSE-C(顧客提供キー)<br>
+        ・キーローテーション: カスタマー管理キーは年1回自動ローテーション設定可能
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「暗号化の<strong>監査</strong>」「キーの使用を追跡」→<strong>SSE-KMS</strong>一択。「とりあえず暗号化」→SSE-S3。「自社キー完全管理」→SSE-C</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--security)">Secrets Manager</div>
+      <div class="service-desc">データベースのパスワードやAPIキーなどのシークレットを安全に保存・取得・自動ローテーションするサービス。RDS/Redshift/DocumentDBと統合してパスワードを自動更新。</div>
+      <div class="service-detail">
+        ・<strong>自動ローテーション:</strong> Lambda関数を使って定期的にパスワードを自動変更<br>
+        ・RDS/Aurora/Redshiftとのネイティブ統合<br>
+        ・Parameter Store(無料)との違い: <strong>自動ローテーション機能の有無</strong>が最大の差
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「RDSパスワードの<strong>自動ローテーション</strong>」→<strong>Secrets Manager</strong> / 「設定値・環境変数の管理(無料)」→Parameter Store</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--security)">ACM</div>
+      <div class="service-desc">SSL/TLS証明書の発行・管理・自動更新を行うサービス。パブリック証明書は無料で発行でき、ELB/CloudFront/API Gatewayにワンクリックで統合。</div>
+      <div class="service-detail">
+        ・パブリック証明書: <strong>無料</strong>。DNS検証 or メール検証<br>
+        ・自動更新: 有効期限前に自動で証明書を更新<br>
+        ・統合先: ALB/NLB/CloudFront/API Gateway。<strong>EC2には直接使えない</strong>（EC2上で手動管理が必要）
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「HTTPS化」「SSL証明書」→<strong>ACM</strong>。CloudFrontで使う場合は<strong>us-east-1リージョン</strong>でACM証明書を作成する必要あり</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--security)">AWS WAF</div>
+      <div class="service-desc">L7(HTTP/HTTPS)レベルでリクエストをフィルタリングするWebアプリケーションファイアウォール。SQLインジェクション、XSS、IPブロック、レート制限などのルールを定義。</div>
+      <div class="service-detail">
+        ・<strong>マネージドルール:</strong> AWSやサードパーティが提供する定義済みルールセット<br>
+        ・適用先: <strong>ALB / CloudFront / API Gateway / AppSync</strong><br>
+        ・Web ACL: ルールの集合。Allow/Block/Countのアクション
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「SQLインジェクション防止」「特定IPブロック」「レート制限」→<strong>WAF</strong>。NW層(L3/L4)の保護→SG/NACL。DDoS→Shield</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--security)">AWS Shield</div>
+      <div class="service-desc">DDoS攻撃からAWSリソースを保護するサービス。StandardはL3/L4の基本保護を無料・自動で提供。Advancedは高度な保護と24/7専門チームサポート。</div>
+      <div class="service-detail">
+        <strong>Shield Standard:</strong> 無料。自動有効。L3/L4レベルのDDoS保護<br>
+        <strong>Shield Advanced:</strong> 有料($3,000/月)。高度なL3-L7保護、DRT(DDoS Response Team)の24/7サポート、DDoS攻撃によるコスト増の保護
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「DDoS対策」→<strong>Shield</strong>。「24/7専門チーム」「コスト保護」→Shield Advanced。CloudFront+Shield+WAF=<strong>セキュリティ3点セット</strong></div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--security)">Amazon GuardDuty</div>
+      <div class="service-desc">VPC Flow Logs/CloudTrail/DNS Logsを機械学習で自動分析し、不正アクセスや異常行動を検出する脅威検出サービス。有効にするだけで設定不要。</div>
+      <div class="service-detail">
+        ・検出例: 暗号通貨マイニング、不正なAPI呼び出し、ブルートフォース攻撃、C&C通信<br>
+        ・EventBridge連携で検出時にLambdaで自動対処（IPブロック等）<br>
+        ・Organizations統合でマルチアカウント一元管理
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「不正アクセスの検出」「悪意のあるアクティビティ」→<strong>GuardDuty</strong>。Inspector(脆弱性スキャン)、Macie(S3データ分類)との違いを整理</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--security)">Amazon Inspector</div>
+      <div class="service-desc">EC2インスタンスやコンテナイメージのソフトウェア脆弱性(CVE)とネットワーク到達可能性を自動スキャンするサービス。結果をSeverity付きでレポート。</div>
+      <div class="service-detail">
+        ・EC2: SSMエージェント経由でOS/パッケージの脆弱性を検出<br>
+        ・ECR: コンテナイメージのプッシュ時に自動スキャン<br>
+        ・Lambda: 関数コードとレイヤーの脆弱性を検出
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> <strong>GuardDuty=外部攻撃の検出</strong>（脅威インテリジェンス）、<strong>Inspector=内部の脆弱性スキャン</strong>（パッチ漏れ等）の違い</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--security)">Amazon Macie</div>
+      <div class="service-desc">S3バケット内の機密データ（PII: 個人情報、クレジットカード番号、マイナンバー等）を機械学習で自動検出・分類するサービス。データプライバシーとコンプライアンス対応。</div>
+      <div class="service-detail">
+        ・S3バケットのインベントリと暗号化/公開状態の可視化<br>
+        ・カスタムデータ識別子の定義も可能<br>
+        ・検出結果をEventBridge→SNS等で通知
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「S3に個人情報が含まれていないか」「データ分類」「PII検出」→<strong>Macie</strong>。S3に特化した機密データ検出</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--security)">IAM Identity Center</div>
+      <div class="service-desc">複数のAWSアカウントやビジネスアプリケーションへのシングルサインオン(SSO)を提供するサービス。旧名AWS SSO。Organizations配下のアカウントに一元的なアクセス管理。</div>
+      <div class="service-detail">
+        ・Organizations配下の全アカウントに1回のログインでアクセス<br>
+        ・社内Active DirectoryやSAML2.0対応の外部IdP(Okta等)と統合可能<br>
+        ・アクセス許可セットで各アカウントの権限を定義
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「マルチアカウントの一元アクセス管理」「SSO」→<strong>IAM Identity Center</strong></div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--security)">Amazon Cognito</div>
+      <div class="service-desc">Web/モバイルアプリにユーザー認証・認可機能を追加するサービス。ユーザー登録・ログイン・MFA、そしてAWSリソースへの一時的なアクセス権限の付与を提供。</div>
+      <div class="service-detail">
+        <strong>User Pool:</strong> ユーザーの登録・ログイン・MFA。JWTトークンを発行。認証(Authentication)<br>
+        <strong>Identity Pool:</strong> User Poolや外部IdPのトークンを元に、一時的なAWS認証情報(STS)を発行。認可(Authorization)
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 典型パターン: User Poolでログイン→トークン取得→Identity Poolで<strong>一時AWS認証情報</strong>→S3/DynamoDB等にアクセス。「モバイルアプリからAWSリソース」→Cognito</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ 監視・管理 ═══════ -->
+<div class="category">
+  <div class="category-header" style="border-left:4px solid var(--mgmt)">
+    <span class="icon">&#128065;</span>
+    <h2 style="color:var(--mgmt)">監視・管理</h2>
+    <span class="count">8 services</span>
+  </div>
+  <div class="services">
+    <div class="service">
+      <div class="service-name" style="color:var(--mgmt)">CloudWatch</div>
+      <div class="service-desc">AWSリソースのメトリクス監視、ログ収集・分析、アラーム通知を行う統合モニタリングサービス。EC2のCPU使用率等を監視し、閾値超えでSNS通知やAuto Scaling連動。</div>
+      <div class="service-detail">
+        <strong>メトリクス:</strong> EC2標準(CPU,ディスク,ネットワーク) + カスタムメトリクス(メモリ,ディスク使用率)<br>
+        <strong>CloudWatch Logs:</strong> アプリケーション/システムログの収集・保存・検索<br>
+        <strong>CloudWatch Alarms:</strong> メトリクスの閾値に基づいてSNS通知/Auto Scalingアクション/Lambda実行
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「メモリ使用率の監視」→<strong>CloudWatchエージェントが必須</strong>（デフォルトメトリクスにメモリはない）。CloudWatch=パフォーマンス監視、CloudTrail=操作の監査</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--mgmt)">CloudTrail</div>
+      <div class="service-desc">全てのAWS APIコール（管理コンソール操作含む）を記録する監査証跡サービス。「誰が」「いつ」「何を」「どこから」操作したかを追跡。セキュリティ監査とトラブルシュートに必須。</div>
+      <div class="service-detail">
+        ・管理イベント(デフォルト有効): リソースの作成/削除/変更等のAPI<br>
+        ・データイベント(追加設定): S3オブジェクトレベル操作、Lambda関数実行等<br>
+        ・CloudTrail Insights: 異常なAPIアクティビティを自動検出<br>
+        ・ログはS3に保存、CloudWatch Logsに連携可能
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「誰がリソースを削除した？」「セキュリティ監査」→<strong>CloudTrail</strong>。Config=「設定が正しいか」、CloudTrail=「<strong>誰が変更したか</strong>」</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--mgmt)">AWS Config</div>
+      <div class="service-desc">AWSリソースの設定変更を継続的に記録し、ルールベースでコンプライアンス（準拠性）を自動評価するサービス。「SGがポート22を全開放していないか」等のチェック。</div>
+      <div class="service-detail">
+        ・リソース設定のスナップショットと変更タイムライン<br>
+        ・Configルール: マネージドルール(AWSが事前定義) / カスタムルール(Lambda)<br>
+        ・非準拠リソースの自動修復(SSM Automationと連携)<br>
+        ・コンフォーマンスパック: ルールのセットを一括適用
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「すべてのSGが特定ルールに準拠しているか」「設定変更の追跡」→<strong>Config</strong>。CloudTrail(操作記録)とConfigは補完関係</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--mgmt)">Systems Manager</div>
+      <div class="service-desc">EC2やオンプレミスサーバーの運用管理を一元化するサービス群。SSHなしのリモートアクセス、パッチ適用の自動化、設定値管理など多機能。</div>
+      <div class="service-detail">
+        <strong>Session Manager:</strong> SSH/RDPなしでブラウザからシェルアクセス（<strong>ポート22を開けなくてよい</strong>）<br>
+        <strong>Parameter Store:</strong> 設定値・シークレットの階層的管理。<strong>無料</strong>（Secrets Managerとの違い=自動ローテーションなし）<br>
+        <strong>Patch Manager:</strong> OSパッチ適用の自動化・スケジューリング<br>
+        <strong>Run Command:</strong> 複数サーバーに一括でコマンド実行
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「SSHポートを開けずにEC2にアクセス」→<strong>Session Manager</strong>。「設定値管理(無料)」→Parameter Store</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--mgmt)">Trusted Advisor</div>
+      <div class="service-desc">AWSアカウントをベストプラクティスに照らして自動チェックし、改善推奨を提示するサービス。コスト削減、パフォーマンス改善、セキュリティ強化の機会を発見。</div>
+      <div class="service-detail">
+        <strong>5カテゴリ:</strong> コスト最適化 / パフォーマンス / セキュリティ / 耐障害性 / サービス制限<br>
+        ・Basic/Developer: 基本的なセキュリティチェックのみ<br>
+        ・<strong>Business/Enterprise:</strong> 全チェック項目が利用可能
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「未使用リソースの検出」「セキュリティのベストプラクティス」→<strong>Trusted Advisor</strong>。フルチェックには<strong>Business以上のサポートプラン</strong>が必要</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--mgmt)">Organizations</div>
+      <div class="service-desc">複数のAWSアカウントをOU（組織単位）でグルーピングし、SCP（サービスコントロールポリシー）で一元管理するサービス。一括請求でボリュームディスカウントも。</div>
+      <div class="service-detail">
+        <strong>OU:</strong> アカウントの論理グループ（例: 開発/本番/セキュリティ）<br>
+        <strong>SCP:</strong> OU/アカウントに適用する最大権限のガードレール。権限を付与するのではなく制限する<br>
+        <strong>一括請求(Consolidated Billing):</strong> 全アカウントの利用量を合算→ボリュームディスカウント
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「部門ごとにアカウント分離+一元管理」→<strong>Organizations+SCP</strong>。「S3バケットの公開を禁止」等のガードレール用途</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--mgmt)">Control Tower</div>
+      <div class="service-desc">AWS Organizationsの上に構築された、マルチアカウント環境のセットアップとガバナンスを自動化するサービス。ベストプラクティスに基づくガードレールを自動適用。</div>
+      <div class="service-detail">
+        ・ランディングゾーン: ベストプラクティスに基づくマルチアカウント環境を自動構築<br>
+        ・ガードレール: 予防的(SCP) / 検出的(Config Rules) の2種類<br>
+        ・Account Factory: 新規アカウントのプロビジョニングを自動化
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「新規アカウントのベストプラクティス適用を自動化」→<strong>Control Tower</strong>。Organizations=管理の仕組み、Control Tower=<strong>ベストプラクティスの自動適用</strong></div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--mgmt)">Health Dashboard</div>
+      <div class="service-desc">AWSサービスの障害情報と、自分のアカウントに影響する固有イベントを通知するダッシュボード。障害発生時にEventBridgeと連携して自動対処も可能。</div>
+      <div class="service-detail">
+        <strong>Service Health Dashboard:</strong> AWS全体のサービス状態<br>
+        <strong>Personal Health Dashboard:</strong> 自分のリソースに影響するイベント（メンテナンス予定、障害等）<br>
+        ・EventBridge連携でイベント発生時にLambda/SNS通知を自動実行
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「自分のリソースに影響するAWS障害を通知」→<strong>Personal Health Dashboard+EventBridge</strong></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ アプリ統合 ═══════ -->
+<div class="category">
+  <div class="category-header" style="border-left:4px solid var(--integration)">
+    <span class="icon">&#128279;</span>
+    <h2 style="color:var(--integration)">アプリケーション統合</h2>
+    <span class="count">7 services</span>
+  </div>
+  <div class="services">
+    <div class="service">
+      <div class="service-name" style="color:var(--integration)">Amazon SQS</div>
+      <div class="service-desc">フルマネージドのメッセージキューサービス。システム間を疎結合にして非同期処理を実現する基本ツール。送信側と受信側が独立して動作し、処理速度の差を吸収。</div>
+      <div class="service-detail">
+        <strong>Standard:</strong> 順序保証なし、スループット無制限、少なくとも1回配信（重複あり得る）<br>
+        <strong>FIFO:</strong> 厳密な順序保証、正確に1回配信、300TPS（バッチで3,000TPS）<br>
+        <strong>DLQ(デッドレターキュー):</strong> 処理に失敗したメッセージを隔離→後で分析・再処理<br>
+        <strong>可視性タイムアウト:</strong> メッセージ取得後、他のコンシューマーに見えなくなる期間
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「システム間のデカップリング」「非同期処理」→<strong>SQS</strong>。1対1=SQS、1対多=SNS。SNS+SQS<strong>ファンアウトパターン</strong>は超頻出</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--integration)">Amazon SNS</div>
+      <div class="service-desc">Pub/Sub(発行/購読)型のメッセージングサービス。1つのトピックにメッセージを送ると、購読している全てのサブスクライバー(SQS/Lambda/HTTP/Email/SMS)に同時配信。</div>
+      <div class="service-detail">
+        ・トピック: メッセージの発行先。複数のサブスクライバーが購読<br>
+        ・サブスクリプションフィルタ: メッセージ属性で配信先をフィルタリング<br>
+        ・FIFO トピック: 順序保証付きPub/Sub（FIFO SQSと連携）
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「1つのイベントを複数のシステムに通知」→<strong>SNS</strong>。<strong>SNS+SQSファンアウト</strong>: SNSトピック→複数SQSキューに同時配信→各独立処理。SAA超定番パターン</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--integration)">Amazon EventBridge</div>
+      <div class="service-desc">AWSサービス/SaaS/カスタムアプリのイベントをルールベースでルーティングするサーバーレスイベントバス。CloudWatch Eventsの後継で、より多機能。</div>
+      <div class="service-detail">
+        ・AWSサービスのイベント（EC2状態変更、S3操作等）を自動キャプチャ<br>
+        ・ルールでイベントをフィルタ→ターゲット(Lambda/SQS/Step Functions等)に配信<br>
+        ・スケジュール: cron式で定期実行（EventBridge Scheduler）<br>
+        ・SaaSパートナー統合: Zendesk, Datadog等のイベントも受信可能
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「AWSサービスのイベントに反応して処理起動」→<strong>EventBridge</strong>。「毎日0時にLambda実行」等のスケジュール実行にも使う</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--integration)">Step Functions</div>
+      <div class="service-desc">Lambda等のAWSサービスをステートマシン（状態遷移図）で視覚的にワークフロー化するオーケストレーションサービス。条件分岐・並列実行・エラーハンドリングを宣言的に定義。</div>
+      <div class="service-detail">
+        <strong>Standard:</strong> 最大1年の実行、実行保証あり、状態保存<br>
+        <strong>Express:</strong> 最大5分、高スループット（毎秒10万以上）、低コスト<br>
+        ・ASL(Amazon States Language)でワークフローをJSON定義<br>
+        ・「Lambda内でLambdaを呼ぶ」<strong>アンチパターンの解消</strong>に使う
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「複数Lambdaの順序制御」「条件分岐のあるワークフロー」→<strong>Step Functions</strong>。Lambda間の直接呼び出しはアンチパターン</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--integration)">Amazon Kinesis</div>
+      <div class="service-desc">リアルタイムのストリーミングデータ（ログ、IoTデータ、クリックストリーム等）を収集・処理・分析するサービス群。3つのサブサービスで構成。</div>
+      <div class="service-detail">
+        <strong>Data Streams:</strong> カスタムアプリでリアルタイム処理。シャード管理が必要。データ保持1-365日<br>
+        <strong>Data Firehose:</strong> S3/Redshift/OpenSearchへのフルマネージド配信。ニアリアルタイム(60秒バッファ)<br>
+        <strong>Data Analytics:</strong> ストリームデータにSQLクエリをリアルタイム実行
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「カスタムリアルタイム処理」→<strong>Data Streams</strong> / 「S3/Redshiftに自動配信」→<strong>Firehose</strong> / 管理の手間最小化→Firehose</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--integration)">Amazon MQ</div>
+      <div class="service-desc">Apache ActiveMQ/RabbitMQ互換のマネージドメッセージブローカー。既存のJMS/AMQP/MQTT/STOMP対応アプリケーションをコード変更なしでクラウド移行できる。</div>
+      <div class="service-detail">
+        ・ActiveMQ / RabbitMQ の2つのエンジンから選択<br>
+        ・Multi-AZ配置で高可用性<br>
+        ・既存プロトコルとの互換性が最大の特徴
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> <strong>新規構築→SQS/SNS</strong>（AWSネイティブ）、<strong>既存プロトコル互換が必要→Amazon MQ</strong>。「JMS」「AMQP」「MQTT」「移行」がキーワード</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--integration)">AWS AppSync</div>
+      <div class="service-desc">フルマネージドのGraphQL APIサービス。複数のデータソース（DynamoDB/Lambda/RDS/HTTP）を1つのGraphQLエンドポイントで統合し、リアルタイムデータ同期も提供。</div>
+      <div class="service-detail">
+        ・GraphQLスキーマを定義→リゾルバーでデータソースとマッピング<br>
+        ・サブスクリプション: WebSocket経由のリアルタイムデータ更新<br>
+        ・オフラインサポート: モバイルアプリのオフライン→オンライン同期
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> REST API→<strong>API Gateway</strong>、GraphQL→<strong>AppSync</strong>。「リアルタイムデータ同期」もAppSyncのキーワード</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ 分析 ═══════ -->
+<div class="category">
+  <div class="category-header" style="border-left:4px solid var(--analytics)">
+    <span class="icon">&#128200;</span>
+    <h2 style="color:var(--analytics)">分析</h2>
+    <span class="count">6 services</span>
+  </div>
+  <div class="services">
+    <div class="service">
+      <div class="service-name" style="color:var(--analytics)">Amazon Athena</div>
+      <div class="service-desc">S3に格納されたデータを、サーバーレスで直接SQLクエリできるインタラクティブ分析サービス。インフラ管理不要で、スキャンしたデータ量に対してのみ課金。</div>
+      <div class="service-detail">
+        ・Presto/Trino ベースのSQLエンジン<br>
+        ・CSV/JSON/Parquet/ORC等の多様なフォーマットに対応<br>
+        ・Glue Data Catalogと統合してテーブルメタデータを管理<br>
+        ・Parquet形式(列指向)に変換するとスキャン量が減ってコスト削減
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「S3のログをアドホック分析」「サーバーレスSQL」→<strong>Athena</strong>。VPC Flow Logs/CloudTrailのログ分析にAthenaは<strong>定番パターン</strong>。Glue Catalog連携も頻出</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--analytics)">Amazon QuickSight</div>
+      <div class="service-desc">サーバーレスのBIサービス。データをダッシュボードやグラフで可視化し、組織内で共有。SPICE（インメモリエンジン）でデータをキャッシュし高速表示。</div>
+      <div class="service-detail">
+        ・データソース: S3/RDS/Redshift/Athena/DynamoDB等<br>
+        ・SPICE: Super-fast Parallel In-memory Calculation Engine<br>
+        ・ML Insights: 異常検知、予測、自然言語でのクエリ(QuickSight Q)
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「ダッシュボード作成」「データの可視化」「BI」→<strong>QuickSight</strong></div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--analytics)">Amazon EMR</div>
+      <div class="service-desc">Apache Hadoop/Spark/Hive/Presto等のビッグデータフレームワークをマネージドで実行するサービス。大規模な分散データ処理、ETL、機械学習に使う。</div>
+      <div class="service-detail">
+        ・EC2/EKS/Serverlessの3つの実行環境<br>
+        ・スポットインスタンスでコスト削減可能<br>
+        ・S3をデータレイクとして連携
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> <strong>Athena</strong>=S3のアドホッククエリ(小〜中規模)、<strong>EMR</strong>=大規模分散ETL/ML、<strong>Redshift</strong>=DWH(定常分析)。使い分けが重要</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--analytics)">AWS Glue</div>
+      <div class="service-desc">サーバーレスのETL(抽出・変換・ロード)サービス。データソースの発見・メタデータ管理・データ変換パイプラインの構築を自動化。</div>
+      <div class="service-detail">
+        <strong>Glue Data Catalog:</strong> メタデータの中央カタログ。Athena/EMR/Redshiftがテーブル定義として参照<br>
+        <strong>Glue Crawler:</strong> データソースを自動スキャンしてスキーマを検出→Data Catalogに登録<br>
+        <strong>Glue Job:</strong> PySpark/Python Shell/Sparkでデータ変換パイプラインを実行
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「データ変換パイプライン」「メタデータ管理」→<strong>Glue</strong>。<strong>Athena+Glue Data Catalog</strong>の組み合わせは非常に頻出</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--analytics)">Lake Formation</div>
+      <div class="service-desc">S3ベースのデータレイクをセキュアに構築・管理するサービス。データの収集・クレンジング・カタログ化・アクセス制御を一元的に提供。</div>
+      <div class="service-detail">
+        ・データレイクのセットアップを数日→数時間に短縮<br>
+        ・<strong>列レベル/行レベルのきめ細かいアクセス制御</strong><br>
+        ・Glue Data Catalogの上に構築されている<br>
+        ・データソースからS3への取り込みを自動化(ブループリント)
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「データレイクのアクセス制御を一元管理」「列/行レベルのセキュリティ」→<strong>Lake Formation</strong></div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--analytics)">OpenSearch Service</div>
+      <div class="service-desc">全文検索、ログ分析、リアルタイム可視化を提供するマネージドサービス。旧Amazon Elasticsearch Service。OpenSearch Dashboardsでデータを可視化。</div>
+      <div class="service-detail">
+        ・全文検索エンジン（ドキュメント検索、オートコンプリート等）<br>
+        ・ログ分析: VPC Flow Logs/CloudTrail/アプリログをリアルタイム分析・可視化<br>
+        ・Kinesis Data Firehose→OpenSearchのパイプラインが定番
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「全文検索」「ログのリアルタイム分析・可視化」→<strong>OpenSearch</strong>。Kinesis→OpenSearchの組み合わせでリアルタイムログ分析パイプライン</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ デプロイ・IaC ═══════ -->
+<div class="category">
+  <div class="category-header" style="border-left:4px solid var(--deploy)">
+    <span class="icon">&#128640;</span>
+    <h2 style="color:var(--deploy)">デプロイ・IaC</h2>
+    <span class="count">5 services</span>
+  </div>
+  <div class="services">
+    <div class="service">
+      <div class="service-name" style="color:var(--deploy)">CloudFormation</div>
+      <div class="service-desc">JSON/YAMLテンプレートでAWSリソースを自動プロビジョニングするIaC(Infrastructure as Code)サービス。環境の再現性、バージョン管理、自動ロールバックを実現。</div>
+      <div class="service-detail">
+        ・スタック: テンプレートから作成されるリソースの集合。一括作成・更新・削除<br>
+        ・<strong>StackSets:</strong> 複数アカウント/リージョンに同じテンプレートを一括展開<br>
+        ・ドリフト検出: 実際のリソースとテンプレートの差分を検出<br>
+        ・変更セット: 更新前にどのリソースが変更されるかプレビュー
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「インフラの再現可能なデプロイ」「環境の複製」「マルチリージョンに同じ環境」→<strong>CloudFormation(StackSets)</strong></div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--deploy)">CodePipeline</div>
+      <div class="service-desc">Source→Build→Test→Deployの一連のCI/CDパイプラインを自動化するサービス。CodeCommit/GitHub等のソースからCodeBuild/CodeDeployまでをオーケストレーション。</div>
+      <div class="service-detail">
+        ・ステージ間の承認アクション(手動承認ゲート)も設定可能<br>
+        ・サードパーティ統合: GitHub, Jenkins等
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> SAA試験では深く出ないが、DevOps関連の選択肢として登場。CodeCommit→CodeBuild→CodeDeploy→CodePipelineの<strong>CI/CDフロー</strong>を理解しておく</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--deploy)">CodeBuild</div>
+      <div class="service-desc">ソースコードのコンパイル、テスト実行、デプロイパッケージ作成を行うフルマネージドビルドサービス。ビルドサーバーの管理不要。使った分だけ課金。</div>
+      <div class="service-detail">
+        ・buildspec.ymlでビルドコマンドを定義<br>
+        ・Docker環境でビルド実行、カスタムイメージも利用可能
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> CI/CDパイプラインの「ビルド」担当。CodeCommit(ソース)→<strong>CodeBuild(ビルド)</strong>→CodeDeploy(デプロイ)</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--deploy)">CodeDeploy</div>
+      <div class="service-desc">EC2/Lambda/ECSへのアプリケーションデプロイを自動化するサービス。In-placeデプロイとBlue/Greenデプロイの2戦略をサポート。</div>
+      <div class="service-detail">
+        <strong>In-place:</strong> 既存インスタンス上でアプリを入れ替え（ダウンタイムあり得る）<br>
+        <strong>Blue/Green:</strong> 新環境(Green)を構築→トラフィック切替→旧環境(Blue)を削除。<strong>ダウンタイムゼロ</strong><br>
+        ・appspec.ymlでデプロイ手順を定義
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「ダウンタイムゼロのデプロイ」→<strong>Blue/Greenデプロイ</strong></div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--deploy)">Amazon ECR</div>
+      <div class="service-desc">DockerコンテナイメージをAWS上に保存・管理するフルマネージドレジストリ。ECS/EKSと統合して、イメージのプル・プッシュを簡単に行える。</div>
+      <div class="service-detail">
+        ・プライベートリポジトリ / パブリックリポジトリ(ECR Public Gallery)<br>
+        ・<strong>イメージスキャン:</strong> プッシュ時に自動で脆弱性スキャン（Inspector統合）<br>
+        ・ライフサイクルポリシー: 古いイメージの自動削除
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> ECS/EKSのコンテナ実行時のイメージ管理に使う。イメージスキャンで<strong>脆弱性検出</strong>も可能</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ コスト管理 ═══════ -->
+<div class="category">
+  <div class="category-header" style="border-left:4px solid var(--cost)">
+    <span class="icon">&#128176;</span>
+    <h2 style="color:var(--cost)">コスト管理</h2>
+    <span class="count">5 services</span>
+  </div>
+  <div class="services">
+    <div class="service">
+      <div class="service-name" style="color:var(--cost)">Cost Explorer</div>
+      <div class="service-desc">AWSの過去・現在のコストを可視化・分析し、将来のコストを予測するサービス。サービス別、アカウント別、タグ別など多次元でコストを掘り下げ可能。</div>
+      <div class="service-detail">
+        ・過去13ヶ月のコストデータを保持<br>
+        ・12ヶ月先までのコスト予測<br>
+        ・<strong>RI/Savings Plans推奨機能:</strong> 使用パターンを分析し、最適な購入オプションを提案<br>
+        ・タグでリソースを分類→部門別/プロジェクト別のコスト配分
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「コストの傾向を分析」「コスト予測」→<strong>Cost Explorer</strong>。<strong>Cost Explorer=分析</strong>、Budgets=アラート通知の使い分け</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--cost)">AWS Budgets</div>
+      <div class="service-desc">コスト/使用量/予約カバレッジの予算を設定し、閾値を超えた時にアラート通知を送るサービス。SNS通知やAuto Scaling等のアクションも自動実行可能。</div>
+      <div class="service-detail">
+        ・予算タイプ: コスト予算 / 使用量予算 / RI利用率予算 / SP利用率予算<br>
+        ・アラート: 実際値 or 予測値が閾値に達したら通知(Email/SNS)<br>
+        ・Budget Actions: 閾値超過時にIAMポリシー変更やEC2/RDS停止を自動実行
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「コストが閾値を超えたら通知」「予算超過アラート」→<strong>Budgets</strong></div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--cost)">Compute Optimizer</div>
+      <div class="service-desc">EC2/EBS/Lambda/ECS Fargateの使用パターンをMLで分析し、最適なリソースサイズ（インスタンスタイプ、メモリ設定等）を推奨するサービス。</div>
+      <div class="service-detail">
+        ・CloudWatchメトリクスを14日以上収集して分析<br>
+        ・推奨: オーバープロビジョニング(余剰)やアンダープロビジョニング(不足)を検出<br>
+        ・コスト削減額の見積もりも提示
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「EC2インスタンスタイプの最適化」「リソースの適正サイズ」→<strong>Compute Optimizer</strong>。Trusted Advisor(ベストプラクティス全般)との違いに注意</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--cost)">Savings Plans</div>
+      <div class="service-desc">1時間あたりの使用量($/hr)を1年or3年コミットすることで、最大72%の割引を受けられる料金プラン。RIより柔軟で、EC2/Lambda/Fargateを横断して適用可能。</div>
+      <div class="service-detail">
+        <strong>Compute Savings Plans:</strong> EC2/Lambda/Fargate横断。インスタンスファミリー/リージョン/OS変更可能。<strong>最も柔軟</strong><br>
+        <strong>EC2 Instance Savings Plans:</strong> 特定のインスタンスファミリー+リージョンに限定。その分<strong>割引が大きい</strong><br>
+        ・RIと異なりインスタンスを「予約」するのではなく、「使用量をコミット」する仕組み
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「柔軟性+割引」→<strong>Compute Savings Plans</strong>。「最大割引」→EC2 Instance SP or RI全額前払い。RIとの違い=SPの方が柔軟</div>
+    </div>
+    <div class="service">
+      <div class="service-name" style="color:var(--cost)">Reserved Instances</div>
+      <div class="service-desc">EC2/RDS/ElastiCache/Redshift等の1年or3年の予約で割引を受ける購入オプション。安定した24/365稼働のワークロードに最適。</div>
+      <div class="service-detail">
+        <strong>支払い:</strong> 全額前払い(最大割引) / 一部前払い / 前払いなし(最小割引)<br>
+        <strong>Standard RI:</strong> インスタンスタイプ変更不可。最大の割引率<br>
+        <strong>Convertible RI:</strong> インスタンスタイプ/OS等を変更可能。割引率はやや低い<br>
+        ・RIマーケットプレイスで不要なRIを売買可能(Standardのみ)
+      </div>
+      <div class="service-tip"><span class="exam">試験頻出:</span> 「24/365安定稼働の本番DB」→<strong>RI(全額前払い)</strong>。「開発環境/断続利用」→オンデマンド。「中断可能バッチ」→スポット</div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div style="text-align:center;margin-top:30px;padding:20px;color:var(--text-dim);font-size:0.8rem;border-top:1px solid var(--border)">
+  AWS SAA-C03 試験対策 | 全84サービス | 2026年3月作成
+</div>
+
+</body>
+</html>

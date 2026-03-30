@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS SAA-C03 学習ドリル</title>
+<style>
+:root {
+  --bg: #0d1117; --surface: #161b22; --border: #30363d; --text: #e6edf3; --text-dim: #8b949e;
+  --compute: #FF9900; --storage: #3ECF8E; --db: #4A90D9; --network: #A371F7;
+  --security: #F85149; --mgmt: #39D2C0; --integration: #DB61A2; --analytics: #F0C000;
+  --deploy: #56D4DD; --cost: #7EE787; --accent: #58a6ff;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); padding:20px; min-height:100vh; }
+
+.header { text-align:center; margin-bottom:30px; }
+.header h1 { font-size:2rem; margin-bottom:8px; background:linear-gradient(135deg,#FF9900,#F85149,#A371F7); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.header .subtitle { color:var(--text-dim); font-size:0.95rem; }
+
+nav { display:flex; justify-content:center; gap:8px; margin-bottom:24px; flex-wrap:wrap; }
+nav a { color:var(--text-dim); background:var(--surface); border:1px solid var(--border); padding:6px 14px; border-radius:6px; text-decoration:none; font-size:0.85rem; transition:all .2s; }
+nav a:hover, nav a.active { color:var(--text); border-color:var(--compute); }
+
+/* Dashboard */
+.dashboard { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; max-width:1000px; margin:0 auto 24px; }
+.stat-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px; text-align:center; }
+.stat-card .label { font-size:0.75rem; color:var(--text-dim); margin-bottom:6px; }
+.stat-card .value { font-size:1.6rem; font-weight:700; }
+.stat-card .sub { font-size:0.7rem; color:var(--text-dim); margin-top:4px; }
+
+.progress-bar-wrap { max-width:1000px; margin:0 auto 24px; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px 18px; }
+.progress-bar-wrap .label-row { display:flex; justify-content:space-between; margin-bottom:8px; font-size:0.85rem; }
+.progress-bar-outer { height:12px; background:var(--border); border-radius:6px; overflow:hidden; }
+.progress-bar-inner { height:100%; border-radius:6px; background:linear-gradient(90deg,var(--compute),var(--security),var(--network)); transition:width 0.4s ease; }
+
+/* Controls */
+.controls { display:flex; justify-content:center; gap:10px; margin-bottom:24px; flex-wrap:wrap; max-width:1000px; margin-left:auto; margin-right:auto; margin-bottom:24px; }
+.controls select, .controls button { background:var(--surface); color:var(--text); border:1px solid var(--border); padding:8px 14px; border-radius:8px; font-size:0.85rem; cursor:pointer; transition:all .2s; }
+.controls select:hover, .controls button:hover { border-color:var(--accent); }
+.controls button.danger { border-color:var(--security); color:var(--security); }
+.controls button.danger:hover { background:rgba(248,81,73,0.1); }
+.controls button.active-filter { border-color:var(--compute); color:var(--compute); background:rgba(255,153,0,0.08); }
+
+/* Flashcard */
+.card-area { max-width:680px; margin:0 auto 32px; perspective:1000px; }
+.flashcard { background:var(--surface); border:1px solid var(--border); border-radius:16px; min-height:320px; position:relative; overflow:hidden; cursor:pointer; transition:transform 0.2s, box-shadow 0.2s; }
+.flashcard:hover { box-shadow:0 0 24px rgba(88,166,255,0.08); }
+.flashcard .cat-bar { position:absolute; left:0; top:0; bottom:0; width:5px; }
+.flashcard .card-content { padding:32px 32px 32px 40px; }
+.flashcard .cat-label { font-size:0.78rem; font-weight:600; margin-bottom:12px; display:inline-block; padding:3px 10px; border-radius:4px; }
+.flashcard .service-name { font-size:1.8rem; font-weight:700; margin-bottom:16px; }
+.flashcard .prompt { color:var(--text-dim); font-size:0.95rem; margin-top:24px; text-align:center; }
+.flashcard .prompt .hint { font-size:0.8rem; margin-top:8px; opacity:0.6; }
+
+/* Back side */
+.flashcard .answer { display:none; }
+.flashcard.revealed .prompt { display:none; }
+.flashcard.revealed .answer { display:block; }
+.flashcard .answer .desc { font-size:1.15rem; font-weight:700; margin-bottom:16px; line-height:1.5; color:var(--text); }
+.flashcard .answer ul { list-style:none; padding:0; margin-bottom:14px; }
+.flashcard .answer ul li { font-size:0.85rem; color:var(--text-dim); line-height:1.7; padding-left:16px; position:relative; }
+.flashcard .answer ul li::before { content:''; position:absolute; left:0; top:9px; width:6px; height:6px; border-radius:50%; background:var(--border); }
+.flashcard .answer .exam-point { font-size:0.82rem; padding:10px 14px; border-radius:8px; background:rgba(248,81,73,0.06); border:1px solid rgba(248,81,73,0.15); color:var(--text-dim); margin-top:8px; }
+.flashcard .answer .exam-point strong { color:var(--security); }
+
+/* Eval buttons */
+.eval-buttons { display:flex; gap:12px; justify-content:center; margin-bottom:32px; max-width:680px; margin-left:auto; margin-right:auto; opacity:0; pointer-events:none; transition:opacity 0.3s; }
+.eval-buttons.visible { opacity:1; pointer-events:auto; }
+.eval-btn { flex:1; padding:14px 8px; border-radius:12px; border:2px solid var(--border); background:var(--surface); color:var(--text); font-size:0.95rem; font-weight:600; cursor:pointer; transition:all .2s; text-align:center; }
+.eval-btn:hover { transform:translateY(-2px); }
+.eval-btn .emoji { font-size:1.3rem; display:block; margin-bottom:4px; }
+.eval-btn .sub { font-size:0.7rem; color:var(--text-dim); font-weight:400; display:block; margin-top:2px; }
+.eval-btn.forgot { border-color:var(--security); }
+.eval-btn.forgot:hover { background:rgba(248,81,73,0.1); }
+.eval-btn.unsure { border-color:var(--analytics); }
+.eval-btn.unsure:hover { background:rgba(240,192,0,0.1); }
+.eval-btn.knew { border-color:var(--storage); }
+.eval-btn.knew:hover { background:rgba(62,207,142,0.1); }
+
+/* Complete message */
+.complete-msg { text-align:center; padding:60px 20px; max-width:680px; margin:0 auto 32px; }
+.complete-msg .icon { font-size:3rem; margin-bottom:16px; }
+.complete-msg h2 { font-size:1.4rem; margin-bottom:12px; }
+.complete-msg p { color:var(--text-dim); font-size:0.95rem; line-height:1.7; }
+.complete-msg button { margin-top:20px; background:var(--surface); color:var(--text); border:1px solid var(--accent); padding:10px 24px; border-radius:8px; font-size:0.9rem; cursor:pointer; transition:all .2s; }
+.complete-msg button:hover { background:rgba(88,166,255,0.1); }
+
+/* Category breakdown */
+.breakdown { max-width:1000px; margin:0 auto 32px; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px; }
+.breakdown h3 { font-size:1rem; margin-bottom:16px; font-weight:600; }
+.breakdown-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:12px; }
+.cat-row { display:flex; align-items:center; gap:10px; }
+.cat-row .cat-name { font-size:0.82rem; min-width:110px; color:var(--text-dim); }
+.cat-row .bar-outer { flex:1; height:8px; background:var(--border); border-radius:4px; overflow:hidden; }
+.cat-row .bar-inner { height:100%; border-radius:4px; transition:width 0.4s ease; }
+.cat-row .cat-stat { font-size:0.75rem; color:var(--text-dim); min-width:70px; text-align:right; }
+
+/* Card counter in card area */
+.card-counter { text-align:center; font-size:0.8rem; color:var(--text-dim); margin-bottom:10px; }
+
+/* Keyboard hint */
+.kbd-hint { text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:10px; opacity:0.6; }
+.kbd-hint kbd { background:var(--surface); border:1px solid var(--border); padding:2px 6px; border-radius:4px; font-family:inherit; font-size:0.7rem; }
+
+@media (max-width:600px) {
+  .header h1 { font-size:1.5rem; }
+  .dashboard { grid-template-columns:repeat(2,1fr); }
+  .flashcard .service-name { font-size:1.4rem; }
+  .flashcard .card-content { padding:24px 20px 24px 28px; }
+  .eval-buttons { flex-direction:column; gap:8px; }
+  .breakdown-grid { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>AWS SAA-C03 学習ドリル</h1>
+  <p class="subtitle">間隔反復で84サービスを完全暗記</p>
+</div>
+
+<nav>
+  <a href="aws_saa_map.html">全サービスマップ</a>
+  <a href="aws_saa_compare.html">比較チートシート</a>
+  <a href="aws_saa_flow.html">選択フローチャート</a>
+  <a href="aws_saa_scenarios.html">シナリオ集</a>
+  <a href="aws_saa_patterns.html">構成パターン</a>
+  <a href="aws_saa_drill.html" class="active">学習ドリル</a>
+</nav>
+
+<div class="progress-bar-wrap">
+  <div class="label-row">
+    <span>マスター済み: <strong id="mastered-count">0</strong> / 84</span>
+    <span id="mastered-pct">0%</span>
+  </div>
+  <div class="progress-bar-outer">
+    <div class="progress-bar-inner" id="mastered-bar" style="width:0%"></div>
+  </div>
+</div>
+
+<div class="dashboard">
+  <div class="stat-card">
+    <div class="label">学習中</div>
+    <div class="value" id="stat-learning" style="color:var(--accent)">0</div>
+    <div class="sub">枚</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">未学習</div>
+    <div class="value" id="stat-unseen" style="color:var(--text-dim)">84</div>
+    <div class="sub">枚</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">今日の正答率</div>
+    <div class="value" id="stat-accuracy" style="color:var(--storage)">-</div>
+    <div class="sub" id="stat-accuracy-detail"></div>
+  </div>
+  <div class="stat-card">
+    <div class="label">連続正解</div>
+    <div class="value" id="stat-streak" style="color:var(--compute)">0</div>
+    <div class="sub">枚</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">セッション時間</div>
+    <div class="value" id="stat-session-time" style="color:var(--integration)">0</div>
+    <div class="sub">分</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">推定残り時間</div>
+    <div class="value" id="stat-remaining" style="color:var(--network)">-</div>
+    <div class="sub">分</div>
+  </div>
+</div>
+
+<div class="controls">
+  <select id="cat-filter">
+    <option value="all">全カテゴリ</option>
+    <option value="compute">コンピューティング</option>
+    <option value="storage">ストレージ</option>
+    <option value="db">データベース</option>
+    <option value="network">ネットワーク</option>
+    <option value="security">セキュリティ</option>
+    <option value="mgmt">監視・管理</option>
+    <option value="integration">アプリ統合</option>
+    <option value="analytics">分析</option>
+    <option value="deploy">デプロイ</option>
+    <option value="cost">コスト管理</option>
+  </select>
+  <button id="btn-weak" onclick="toggleWeakOnly()">苦手だけ</button>
+  <button class="danger" onclick="resetProgress()">リセット</button>
+</div>
+
+<div id="card-area">
+  <div class="card-counter" id="card-counter"></div>
+  <div class="card-area">
+    <div class="flashcard" id="flashcard" onclick="revealCard()">
+      <div class="cat-bar" id="cat-bar"></div>
+      <div class="card-content">
+        <div class="cat-label" id="cat-label"></div>
+        <div class="service-name" id="service-name"></div>
+        <div class="prompt" id="card-prompt">
+          このサービスは何？<br>考えてからクリック
+          <div class="hint">スペースキーでも開けます</div>
+        </div>
+        <div class="answer" id="card-answer">
+          <div class="desc" id="answer-desc"></div>
+          <ul id="answer-details"></ul>
+          <div class="exam-point" id="answer-exam"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="kbd-hint">
+    <kbd>Space</kbd> 回答を見る &nbsp; <kbd>1</kbd> 忘れてた &nbsp; <kbd>2</kbd> あやしい &nbsp; <kbd>3</kbd> 覚えてた
+  </div>
+</div>
+
+<div class="eval-buttons" id="eval-buttons">
+  <button class="eval-btn forgot" onclick="evaluate('forgot')">
+    <span class="emoji">&#x1F534;</span>忘れてた
+    <span class="sub">次のラウンドで再出題</span>
+  </button>
+  <button class="eval-btn unsure" onclick="evaluate('unsure')">
+    <span class="emoji">&#x1F7E1;</span>あやしい
+    <span class="sub">同じ間隔で再出題</span>
+  </button>
+  <button class="eval-btn knew" onclick="evaluate('knew')">
+    <span class="emoji">&#x1F7E2;</span>覚えてた
+    <span class="sub">間隔を倍に延長</span>
+  </button>
+</div>
+
+<div class="complete-msg" id="complete-msg" style="display:none">
+  <div class="icon">&#x1F389;</div>
+  <h2 id="complete-title">全カード完了！</h2>
+  <p id="complete-body">現在のフィルターで出題するカードがありません。</p>
+  <button onclick="restartSession()">もう一周する</button>
+</div>
+
+<div class="breakdown">
+  <h3>カテゴリ別マスター状況</h3>
+  <div class="breakdown-grid" id="breakdown-grid"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+//  Card Data
+// ═══════════════════════════════════════════
+const cards = [
+// コンピューティング (10)
+{id:"ec2", cat:"compute", name:"Amazon EC2", color:"var(--compute)",
+ desc:"AWS上に仮想サーバー（インスタンス）を立てるサービス",
+ details:["インスタンスタイプ: M(汎用)/C(CPU)/R(メモリ)/I,D(ストレージ)/G,P(GPU)", "購入: オンデマンド/RI/スポット/Savings Plans/Dedicated Host", "スポット=中断OK+最安(90%割引)、RI=長期安定(75%割引)", "Dedicated Host=物理ホスト占有(ライセンス要件)"],
+ exam:"「中断OK+最安」→スポット/「24/365+割引」→RI or SP/「ライセンス」→Dedicated Host"},
+{id:"asg", cat:"compute", name:"EC2 Auto Scaling", color:"var(--compute)",
+ desc:"需要に応じてEC2インスタンス数を自動増減",
+ details:["ターゲット追跡: CPU70%維持のように目標値指定", "スケジュール: 平日9時スケールアウト、18時スケールイン", "ステップ: アラーム段階に応じて増減量を変える", "クールダウン期間でスケーリング暴走を防ぐ"],
+ exam:"「CPU70%維持」→ターゲット追跡/「平日だけ」→スケジュール"},
+{id:"lambda", cat:"compute", name:"AWS Lambda", color:"var(--compute)",
+ desc:"サーバーレスでコード実行（イベント駆動、最大15分）",
+ details:["最大実行時間15分、メモリ128MB〜10GB", "課金: リクエスト数+実行時間(メモリ×秒)", "コールドスタート対策→Provisioned Concurrency", "S3イベント/API Gateway/EventBridge等がトリガー"],
+ exam:"「短時間」「イベント駆動」「管理不要」→Lambda/15分超え→Batch or Fargate"},
+{id:"ecs", cat:"compute", name:"Amazon ECS", color:"var(--compute)",
+ desc:"Dockerコンテナのオーケストレーション（AWS統合重視）",
+ details:["EC2起動タイプ: 自分でクラスター管理、GPU使える", "Fargate起動タイプ: サーバーレス、管理不要", "タスク定義→サービス→クラスターの構成", "ECS vs EKS: K8s要件がなければECS"],
+ exam:"「コンテナ+AWS統合」→ECS/「K8s互換」→EKS"},
+{id:"eks", cat:"compute", name:"Amazon EKS", color:"var(--compute)",
+ desc:"マネージドKubernetes（K8sエコシステムをそのまま使える）",
+ details:["Kubernetes 100%互換", "Fargate or EC2ノードグループ", "マルチクラウド移植性が最大の特徴", "EKS Anywhere: オンプレでもK8s管理"],
+ exam:"「Kubernetes」「K8sスキル活用」「マルチクラウド」→EKS"},
+{id:"fargate", cat:"compute", name:"AWS Fargate", color:"var(--compute)",
+ desc:"ECS/EKS用サーバーレスコンピュートエンジン",
+ details:["EC2インスタンスを意識せずコンテナ実行", "CPU/メモリ指定するだけで起動", "EC2起動タイプより高コスト、運用負荷ゼロ", "タスクごとにENIが割り当て"],
+ exam:"「コンテナ+管理最小化」→Fargate"},
+{id:"beanstalk", cat:"compute", name:"Elastic Beanstalk", color:"var(--compute)",
+ desc:"WebアプリのデプロイPaaS（EC2/ELB/ASGを自動構成）",
+ details:["コードだけ用意すればインフラは自動", "Java/.NET/PHP/Node.js/Python/Ruby/Go/Docker対応", "内部でCloudFormationを使用", "基盤リソース(EC2等)に直接アクセスも可能"],
+ exam:"「最小管理でWebデプロイ」→Beanstalk/CFn=インフラ全体、EB=Webアプリ特化"},
+{id:"lightsail", cat:"compute", name:"Amazon Lightsail", color:"var(--compute)",
+ desc:"月額固定のシンプルVPS（小規模サイト向け）",
+ details:["月額固定料金(コンピュート/ストレージ/転送込み)", "WordPress等のブループリント", "EC2より機能限定だがシンプル"],
+ exam:"「簡単・安い・小規模」→Lightsail。深く出ないが消去法で登場"},
+{id:"batch", cat:"compute", name:"AWS Batch", color:"var(--compute)",
+ desc:"大量バッチジョブの自動実行（15分超えの処理向き）",
+ details:["ジョブキュー→コンピュート環境で自動実行", "EC2/Fargate/スポットを自動選択", "Lambdaの15分制限を超える処理に最適"],
+ exam:"「大量バッチ」「15分超え」→Batch/短時間→Lambda"},
+{id:"outposts", cat:"compute", name:"AWS Outposts", color:"var(--compute)",
+ desc:"オンプレミスにAWSインフラを物理設置",
+ details:["AWSが機器を配送・設置・保守", "EC2/EBS/S3/RDS/ECS等がオンプレで動作", "AWSリージョンと接続して一元管理"],
+ exam:"「低レイテンシー+オンプレ」「データレジデンシー」→Outposts"},
+
+// ストレージ (9)
+{id:"s3", cat:"storage", name:"Amazon S3", color:"var(--storage)",
+ desc:"無制限容量のオブジェクトストレージ（HTTP経由）",
+ details:["クラス: Standard/IA/One Zone-IA/Glacier(3種)/Intelligent-Tiering", "暗号化: SSE-S3/SSE-KMS(監査可)/SSE-C", "バージョニング/ライフサイクル/CRR/オブジェクトロック", "1オブジェクト最大5TB"],
+ exam:"「最小コスト長期保存」→Deep Archive/「パターン不明」→Intelligent-Tiering/「監査」→SSE-KMS"},
+{id:"glacier", cat:"storage", name:"S3 Glacier", color:"var(--storage)",
+ desc:"低コストアーカイブストレージ（取得に時間がかかる）",
+ details:["Instant Retrieval: ミリ秒取得、四半期1回", "Flexible Retrieval: 分〜12時間、年1-2回", "Deep Archive: 12時間、最安、年1回以下"],
+ exam:"「7-10年保存、ほぼアクセスなし」→Deep Archive"},
+{id:"ebs", cat:"storage", name:"Amazon EBS", color:"var(--storage)",
+ desc:"EC2用ブロックストレージ（仮想ディスク、単一AZ）",
+ details:["gp3(汎用SSD)/io2(高IOPS)/st1(スループットHDD)/sc1(コールドHDD)", "単一AZに紐づく（マルチAZ不可）", "スナップショットはS3に増分保存", "Multi-Attach: io1/io2のみ複数EC2接続可"],
+ exam:"「高IOPS DB」→io2/「ログ」→st1/単一AZ紐づきに注意"},
+{id:"efs", cat:"storage", name:"Amazon EFS", color:"var(--storage)",
+ desc:"マネージドNFS（複数EC2同時マウント、Linux専用）",
+ details:["NFSv4プロトコル、マルチAZ対応", "容量自動拡張/縮小", "Standard/IAのストレージクラス", "Linux専用。Windows→FSx for Windows"],
+ exam:"「複数EC2で共有」「NFS」→EFS/Windows→FSx"},
+{id:"fsx", cat:"storage", name:"Amazon FSx", color:"var(--storage)",
+ desc:"用途別マネージドファイルシステム（4種類）",
+ details:["Windows File Server: SMB/AD統合", "Lustre: HPC/ML、S3連携", "NetApp ONTAP: マルチプロトコル", "OpenZFS: Linux高性能"],
+ exam:"「Windows共有」「SMB」→FSx Windows/「HPC」→FSx Lustre"},
+{id:"sgw", cat:"storage", name:"Storage Gateway", color:"var(--storage)",
+ desc:"オンプレ⇔AWSのハイブリッドストレージ接続",
+ details:["File GW: NFS/SMB→S3（最頻出）", "Volume GW: iSCSI→EBS(Cached/Stored)", "Tape GW: 仮想テープ→Glacier", "ローカルキャッシュで低レイテンシー"],
+ exam:"「オンプレのバックアップをAWSに」→SGW/常時ハイブリッド=SGW、一括転送=DataSync"},
+{id:"snow", cat:"storage", name:"Snow Family", color:"var(--storage)",
+ desc:"大容量データの物理転送デバイス",
+ details:["Snowcone: 8-14TB、持ち運び可能", "Snowball Edge: 80TB、エッジコンピューティング可", "Snowmobile: 100PB、コンテナトラック"],
+ exam:"「10TB超」「ネットワーク1週間以上」→Snow Family"},
+{id:"backup", cat:"storage", name:"AWS Backup", color:"var(--storage)",
+ desc:"複数AWSサービスのバックアップ一元管理",
+ details:["EC2/EBS/RDS/DynamoDB/EFS等を統合", "クロスリージョン/クロスアカウント対応", "バックアッププランでスケジュール自動化"],
+ exam:"「バックアップポリシーを一元化」→AWS Backup"},
+{id:"datasync", cat:"storage", name:"AWS DataSync", color:"var(--storage)",
+ desc:"オンプレ⇔AWSの高速データ転送（一括移行向き）",
+ details:["NFS/SMBからS3/EFS/FSxへ転送", "最大10Gbps、自動データ検証", "スケジュール設定で定期差分同期"],
+ exam:"Storage GW=常時ハイブリッド、DataSync=一括転送/移行"},
+
+// データベース (9)
+{id:"rds", cat:"db", name:"Amazon RDS", color:"var(--db)",
+ desc:"マネージドRDB（MySQL/PG/MariaDB/Oracle/SQL Server）",
+ details:["Multi-AZ: 同期レプリケーション、自動フェイルオーバー", "リードレプリカ: 非同期、読取分散用(最大5台)", "自動バックアップ35日+手動スナップショット", "Oracle/SQL ServerはRDS一択"],
+ exam:"Multi-AZ=フェイルオーバー用(可用性)、リードレプリカ=読取分散(性能)"},
+{id:"aurora", cat:"db", name:"Amazon Aurora", color:"var(--db)",
+ desc:"AWS独自の高性能RDB（MySQL5倍/PG3倍速）",
+ details:["3AZに6コピー自動、128TB自動拡張", "リードレプリカ最大15台", "Serverless: 断続的ワークロード向け自動スケール", "Global Database: 1秒以内のクロスリージョンレプリケーション"],
+ exam:"「高可用性RDB」→Aurora/「不規則ワークロード」→Serverless/「リージョンDR」→Global DB"},
+{id:"dynamodb", cat:"db", name:"Amazon DynamoDB", color:"var(--db)",
+ desc:"フルマネージドNoSQL（キーバリュー、1桁msレイテンシー）",
+ details:["オンデマンド/プロビジョンドキャパシティ", "DAX: 専用インメモリキャッシュ(マイクロ秒)", "グローバルテーブル: マルチリージョン", "ストリーム: テーブル変更のリアルタイムキャプチャ"],
+ exam:"「キーバリュー」「ミリ秒」「サーバーレスDB」→DynamoDB/JOIN必要→RDS"},
+{id:"elasticache", cat:"db", name:"Amazon ElastiCache", color:"var(--db)",
+ desc:"Redis/Memcachedのインメモリキャッシュ",
+ details:["Redis: レプリケーション/永続化/Multi-AZ/Pub/Sub", "Memcached: シンプル/マルチスレッド/永続化なし", "DB読取負荷軽減やセッション管理に使う"],
+ exam:"「高可用性/永続化」→Redis/「シンプルキャッシュ」→Memcached"},
+{id:"redshift", cat:"db", name:"Amazon Redshift", color:"var(--db)",
+ desc:"ペタバイト規模のデータウェアハウス（OLAP）",
+ details:["列指向ストレージでSQL分析が高速", "Spectrum: S3を直接クエリ", "Serverless: キャパシティ管理不要"],
+ exam:"OLTP→RDS/Aurora、OLAP→Redshift"},
+{id:"neptune", cat:"db", name:"Amazon Neptune", color:"var(--db)",
+ desc:"マネージドグラフデータベース",
+ details:["Property Graph(Gremlin)とRDF(SPARQL)対応", "ソーシャルグラフ、推薦エンジン、不正検出"],
+ exam:"「関係性の探索」「ソーシャルネットワーク」→Neptune"},
+{id:"documentdb", cat:"db", name:"Amazon DocumentDB", color:"var(--db)",
+ desc:"MongoDB互換のドキュメントDB",
+ details:["MongoDB 3.6/4.0/5.0互換API", "3AZに6コピー、最大64TB"],
+ exam:"DynamoDB=キーバリュー、DocumentDB=ドキュメント(JSON)"},
+{id:"qldb", cat:"db", name:"Amazon QLDB", color:"var(--db)",
+ desc:"イミュータブルな台帳データベース（改ざん防止）",
+ details:["全変更がイミュータブルジャーナルに記録", "SHA-256ハッシュチェーンで改ざん検証", "中央集権型。分散台帳→Managed Blockchain"],
+ exam:"「改ざん防止」「監査証跡」「イミュータブル」→QLDB"},
+{id:"keyspaces", cat:"db", name:"Amazon Keyspaces", color:"var(--db)",
+ desc:"Apache Cassandra互換のマネージドDB",
+ details:["CQL互換、サーバーレス", "深くは出ないが選択肢として登場"],
+ exam:"「Cassandra互換」→Keyspaces"},
+
+// ネットワーク (11)
+{id:"vpc", cat:"network", name:"Amazon VPC", color:"var(--network)",
+ desc:"AWS内の仮想ネットワーク（全リソースの基盤）",
+ details:["サブネット(パブリック/プライベート)/ルートテーブル/IGW/NAT GW", "NACL: ステートレス(in/out両方ルール要)", "SG: ステートフル(戻りは自動許可)", "VPCエンドポイント: S3/DynamoDB→ゲートウェイ型(無料)"],
+ exam:"NACL=ステートレス vs SG=ステートフル / NAT GW=プライベート→インターネット"},
+{id:"endpoint", cat:"network", name:"VPCエンドポイント", color:"var(--network)",
+ desc:"AWSサービスへのプライベート接続（インターネット不経由）",
+ details:["ゲートウェイ型: S3/DynamoDB専用、無料", "インターフェース型(PrivateLink): その他、有料、ENI経由"],
+ exam:"「S3にプライベート接続」→ゲートウェイエンドポイント(無料)"},
+{id:"elb", cat:"network", name:"Elastic Load Balancing", color:"var(--network)",
+ desc:"トラフィックを複数ターゲットに自動分散",
+ details:["ALB: L7/HTTP/パスルーティング/Cognito統合", "NLB: L4/TCP/超低レイテンシー/静的IP", "GWLB: L3/FW・IDSアプライアンス"],
+ exam:"Webアプリ→ALB/静的IP→NLB/セキュリティ機器→GWLB"},
+{id:"cloudfront", cat:"network", name:"Amazon CloudFront", color:"var(--network)",
+ desc:"CDN（エッジロケーションからコンテンツ配信）",
+ details:["OACでS3オリジンを保護", "Lambda@Edge/CF Functionsでエッジ処理", "Shield+WAFとセキュリティ3点セット"],
+ exam:"「グローバル配信」「S3静的配信」→CloudFront"},
+{id:"route53", cat:"network", name:"Amazon Route 53", color:"var(--network)",
+ desc:"マネージドDNS（ルーティング+ヘルスチェック）",
+ details:["シンプル/加重/レイテンシー/フェイルオーバー/地理的/マルチバリュー", "ヘルスチェック+フェイルオーバー=DR構成の基本"],
+ exam:"「DR構成」→フェイルオーバー+ヘルスチェック(超頻出)"},
+{id:"apigw", cat:"network", name:"API Gateway", color:"var(--network)",
+ desc:"REST/HTTP/WebSocket APIの作成・管理",
+ details:["Lambda+API GW=サーバーレス定番", "スロットリング/キャッシュ/認証(Cognito/IAM)"],
+ exam:"REST API→API GW、GraphQL→AppSync"},
+{id:"dx", cat:"network", name:"AWS Direct Connect", color:"var(--network)",
+ desc:"オンプレ⇔AWSの専用線接続（安定帯域）",
+ details:["1Gbps/10Gbps/100Gbps", "セットアップに数週間〜数ヶ月", "暗号化デフォルトなし(VPN重ねる)"],
+ exam:"「安定帯域」「低レイテンシー」→DX/すぐ必要→VPN/冗長→DX+VPN"},
+{id:"vpn", cat:"network", name:"AWS VPN", color:"var(--network)",
+ desc:"インターネット経由の暗号化トンネル接続",
+ details:["Site-to-Site: オンプレ⇔VPC", "Client VPN: リモートユーザー⇔VPC", "すぐ使える、DXより安い"],
+ exam:"「素早く安く」→VPN/「安定高帯域」→DX"},
+{id:"tgw", cat:"network", name:"Transit Gateway", color:"var(--network)",
+ desc:"複数VPC/オンプレの中央ハブ（ハブ&スポーク）",
+ details:["数千VPC+オンプレを接続可能", "ルートテーブルで一元管理", "VPCピアリング=1対1、推移的ルーティング不可"],
+ exam:"「多数VPC」「フルメッシュ」→Transit GW/2-3個→ピアリング"},
+{id:"privatelink", cat:"network", name:"AWS PrivateLink", color:"var(--network)",
+ desc:"VPC間サービスのプライベート一方向公開",
+ details:["NLBの裏にサービス→エンドポイントサービスとして公開", "CIDR重複OK、一方向・特定サービスのみ"],
+ exam:"「他VPCにサービスをプライベート公開」→PrivateLink"},
+{id:"ga", cat:"network", name:"Global Accelerator", color:"var(--network)",
+ desc:"AWSバックボーン経由のTCP/UDP最適ルーティング",
+ details:["固定Anycast IP 2つ", "キャッシュなし(CloudFrontとの違い)", "ゲーミング/IoT/VoIP向け"],
+ exam:"CloudFront=キャッシュ(HTTP)、GA=ルーティング(TCP/UDP)"},
+
+// セキュリティ (13)
+{id:"iam", cat:"security", name:"AWS IAM", color:"var(--security)",
+ desc:"認証・認可の管理（ユーザー/グループ/ロール/ポリシー）",
+ details:["最小権限の原則", "EC2→AWSサービスは必ずIAMロール", "ポリシー: アイデンティティ/リソース/SCP/バウンダリー"],
+ exam:"EC2からS3等→必ずIAMロール（アクセスキーNG）"},
+{id:"iam-policy", cat:"security", name:"IAM ポリシー評価", color:"var(--security)",
+ desc:"デフォルト拒否→明示的拒否が最優先→明示的許可",
+ details:["SCP: アカウントレベルの最大権限制限", "パーミッションバウンダリー: ユーザー/ロールの最大権限制限", "SCPで拒否→IAMで許可してもNG"],
+ exam:"「組織全体で制限」→SCP/「開発者の権限上限」→バウンダリー"},
+{id:"sts", cat:"security", name:"AWS STS", color:"var(--security)",
+ desc:"一時的なセキュリティ認証情報の発行",
+ details:["AssumeRole: クロスアカウントアクセス", "フェデレーション認証", "常に一時認証情報を推奨"],
+ exam:"「別アカウントのリソース」→STS AssumeRole"},
+{id:"kms", cat:"security", name:"AWS KMS", color:"var(--security)",
+ desc:"暗号化キーの作成・管理・ローテーション",
+ details:["SSE-S3(S3管理)/SSE-KMS(監査可)/SSE-C(顧客提供)", "カスタマー管理CMKで年1自動ローテーション", "CloudTrailでキー使用を監査"],
+ exam:"「暗号化の監査」→SSE-KMS一択"},
+{id:"secrets", cat:"security", name:"Secrets Manager", color:"var(--security)",
+ desc:"シークレット管理+自動ローテーション",
+ details:["RDS/Redshiftパスワード自動ローテーション", "Parameter Store(無料)との差=自動ローテーション"],
+ exam:"「DBパスワード自動ローテーション」→Secrets Manager"},
+{id:"acm", cat:"security", name:"ACM", color:"var(--security)",
+ desc:"SSL/TLS証明書の無料発行・自動更新",
+ details:["ELB/CloudFront/API GWに統合", "EC2には直接使えない", "CloudFront用はus-east-1で作成"],
+ exam:"「HTTPS化」「SSL証明書」→ACM"},
+{id:"waf", cat:"security", name:"AWS WAF", color:"var(--security)",
+ desc:"L7 Webアプリケーションファイアウォール",
+ details:["SQLi/XSS/IP制限/レート制限", "ALB/CloudFront/API GWに適用", "マネージドルールセット"],
+ exam:"「SQLインジェクション」「XSS」→WAF"},
+{id:"shield", cat:"security", name:"AWS Shield", color:"var(--security)",
+ desc:"DDoS保護（Standard無料/Advanced有料）",
+ details:["Standard: 無料、自動、L3/L4保護", "Advanced: 有料、DRTサポート、コスト保護"],
+ exam:"「DDoS」→Shield。CloudFront+Shield+WAF=セキュリティ3点セット"},
+{id:"guardduty", cat:"security", name:"Amazon GuardDuty", color:"var(--security)",
+ desc:"ML/AIで脅威を自動検出（有効にするだけ）",
+ details:["VPC Flow/CloudTrail/DNSを分析", "不正アクセス、マルウェア、C&C通信を検出", "EventBridge連携で自動対処"],
+ exam:"「不正アクセス検出」→GuardDuty/Inspector=脆弱性、Macie=S3データ"},
+{id:"inspector", cat:"security", name:"Amazon Inspector", color:"var(--security)",
+ desc:"EC2/コンテナの脆弱性(CVE)自動スキャン",
+ details:["EC2: SSMエージェント経由", "ECR: イメージプッシュ時に自動スキャン"],
+ exam:"GuardDuty=外部攻撃検出、Inspector=内部脆弱性スキャン"},
+{id:"macie", cat:"security", name:"Amazon Macie", color:"var(--security)",
+ desc:"S3の機密データ(PII等)をMLで自動検出",
+ details:["クレジットカード番号、マイナンバー等", "S3特化、カスタム識別子も定義可能"],
+ exam:"「S3に個人情報？」「データ分類」→Macie"},
+{id:"identitycenter", cat:"security", name:"IAM Identity Center", color:"var(--security)",
+ desc:"マルチアカウントSSO（旧AWS SSO）",
+ details:["Organizations統合", "AD/SAML2.0対応IdPと連携"],
+ exam:"「マルチアカウント一元アクセス」「SSO」→Identity Center"},
+{id:"cognito", cat:"security", name:"Amazon Cognito", color:"var(--security)",
+ desc:"Web/モバイルアプリのユーザー認証+AWS認証情報発行",
+ details:["User Pool: 登録/ログイン/MFA(認証)", "Identity Pool: 一時AWS認証情報(認可)", "User Pool→トークン→Identity Pool→AWS認証情報→S3等"],
+ exam:"「モバイルからAWSリソース」→Cognito"},
+
+// 監視・管理 (8)
+{id:"cw", cat:"mgmt", name:"CloudWatch", color:"var(--mgmt)",
+ desc:"メトリクス監視・ログ収集・アラーム通知",
+ details:["EC2標準メトリクス: CPU/ディスク/NW", "メモリ→CloudWatchエージェント必須", "Alarms→SNS通知/Auto Scaling連動"],
+ exam:"「メモリ監視」→エージェント必須(デフォルトにメモリなし)"},
+{id:"ct", cat:"mgmt", name:"CloudTrail", color:"var(--mgmt)",
+ desc:"全AWS APIコールの記録（監査証跡）",
+ details:["誰が/いつ/何を/どこからのAPI操作", "管理イベント(デフォルト有効)/データイベント", "Insights: 異常なAPIアクティビティ自動検出"],
+ exam:"「誰が削除した？」「セキュリティ監査」→CloudTrail"},
+{id:"config", cat:"mgmt", name:"AWS Config", color:"var(--mgmt)",
+ desc:"リソース設定の変更履歴+コンプライアンスチェック",
+ details:["設定のスナップショットとタイムライン", "マネージドルール/カスタムルール", "非準拠リソースの自動修復(SSM連携)"],
+ exam:"「設定が正しいか」→Config/「誰が変更したか」→CloudTrail"},
+{id:"ssm", cat:"mgmt", name:"Systems Manager", color:"var(--mgmt)",
+ desc:"EC2/オンプレの運用管理（SSH不要アクセス等）",
+ details:["Session Manager: SSHなしシェル(ポート22不要)", "Parameter Store: 設定値管理(無料)", "Patch Manager: パッチ適用自動化"],
+ exam:"「SSHなしEC2アクセス」→Session Manager"},
+{id:"ta", cat:"mgmt", name:"Trusted Advisor", color:"var(--mgmt)",
+ desc:"ベストプラクティスの自動チェック+推奨",
+ details:["5カテゴリ: コスト/性能/セキュリティ/耐障害性/制限", "フルチェック→Business以上のサポートプラン"],
+ exam:"「未使用リソース検出」「ベストプラクティス」→Trusted Advisor"},
+{id:"org", cat:"mgmt", name:"Organizations", color:"var(--mgmt)",
+ desc:"複数AWSアカウントの一元管理+SCP",
+ details:["OU(組織単位)でグルーピング", "SCP: 最大権限のガードレール(権限付与ではない)", "一括請求でボリュームディスカウント"],
+ exam:"「アカウント分離+一元管理」→Organizations+SCP"},
+{id:"controltower", cat:"mgmt", name:"Control Tower", color:"var(--mgmt)",
+ desc:"マルチアカウント環境のベストプラクティス自動適用",
+ details:["Organizationsの上に構築", "ガードレール: 予防的(SCP)/検出的(Config)"],
+ exam:"「新規アカウントのベストプラクティス自動化」→Control Tower"},
+{id:"health", cat:"mgmt", name:"Health Dashboard", color:"var(--mgmt)",
+ desc:"AWS障害情報+アカウント固有イベント通知",
+ details:["Service Health: AWS全体の状態", "Personal Health: 自分のリソースへの影響", "EventBridge連携で自動対処"],
+ exam:"「自分のリソースに影響するAWS障害通知」→Personal Health Dashboard"},
+
+// アプリ統合 (7)
+{id:"sqs", cat:"integration", name:"Amazon SQS", color:"var(--integration)",
+ desc:"フルマネージドメッセージキュー（1対1、非同期）",
+ details:["Standard: 順序なし/無制限/少なくとも1回配信", "FIFO: 順序保証/正確に1回/300TPS", "DLQ: 処理失敗メッセージを隔離", "最大14日間メッセージ保持"],
+ exam:"「デカップリング」「非同期処理」→SQS/1対多→SNS"},
+{id:"sns", cat:"integration", name:"Amazon SNS", color:"var(--integration)",
+ desc:"Pub/Sub（1対多プッシュ配信）",
+ details:["トピック→複数サブスクライバーに同時配信", "サブスクライバー: SQS/Lambda/HTTP/Email/SMS", "メッセージフィルタリング"],
+ exam:"SNS+SQSファンアウト=超頻出パターン"},
+{id:"eventbridge", cat:"integration", name:"Amazon EventBridge", color:"var(--integration)",
+ desc:"サーバーレスイベントバス（CloudWatch Eventsの後継）",
+ details:["AWSサービスイベントを自動キャプチャ", "ルールでフィルタ→ターゲットに配信", "スケジュール実行(cron)も可能"],
+ exam:"「AWSイベントに反応して処理起動」「スケジュール」→EventBridge"},
+{id:"stepfunctions", cat:"integration", name:"Step Functions", color:"var(--integration)",
+ desc:"ワークフローオーケストレーション（状態遷移図）",
+ details:["Standard: 最大1年/Express: 最大5分", "Lambda間の直接呼び出しアンチパターンを解消"],
+ exam:"「複数Lambda順序制御」「条件分岐」→Step Functions"},
+{id:"kinesis", cat:"integration", name:"Amazon Kinesis", color:"var(--integration)",
+ desc:"リアルタイムストリーミングデータ処理",
+ details:["Data Streams: カスタム処理、シャード管理", "Firehose: S3/Redshift/OpenSearchへ自動配信", "Analytics: ストリームのSQL分析"],
+ exam:"「カスタムリアルタイム」→Streams/「S3配信」→Firehose"},
+{id:"mq", cat:"integration", name:"Amazon MQ", color:"var(--integration)",
+ desc:"ActiveMQ/RabbitMQ互換メッセージブローカー",
+ details:["既存JMS/AMQP/MQTT対応アプリの移行用", "新規構築→SQS/SNS、既存互換→MQ"],
+ exam:"「既存MQプロトコル互換」→Amazon MQ/新規→SQS/SNS"},
+{id:"appsync", cat:"integration", name:"AWS AppSync", color:"var(--integration)",
+ desc:"マネージドGraphQL API",
+ details:["DynamoDB/Lambda/RDS等を統合", "リアルタイムサブスクリプション(WebSocket)"],
+ exam:"REST→API Gateway、GraphQL→AppSync"},
+
+// 分析 (6)
+{id:"athena", cat:"analytics", name:"Amazon Athena", color:"var(--analytics)",
+ desc:"S3をサーバーレスSQLクエリ（スキャン量課金）",
+ details:["Presto/Trinoベース", "CSV/JSON/Parquet対応", "Glue Data Catalogと統合"],
+ exam:"「S3のログ分析」→Athena定番(VPC Flow/CloudTrail)"},
+{id:"quicksight", cat:"analytics", name:"Amazon QuickSight", color:"var(--analytics)",
+ desc:"サーバーレスBI（ダッシュボード・可視化）",
+ details:["SPICE(インメモリ)でキャッシュ高速表示", "S3/RDS/Redshift/Athena等に接続"],
+ exam:"「ダッシュボード」「データ可視化」→QuickSight"},
+{id:"emr", cat:"analytics", name:"Amazon EMR", color:"var(--analytics)",
+ desc:"マネージドHadoop/Spark（大規模ETL/ML）",
+ details:["EC2/EKS/Serverlessで実行", "スポットインスタンスでコスト削減"],
+ exam:"Athena=アドホック、EMR=大規模ETL/ML、Redshift=DWH"},
+{id:"glue", cat:"analytics", name:"AWS Glue", color:"var(--analytics)",
+ desc:"サーバーレスETL + Data Catalog",
+ details:["Data Catalog: メタデータの中央管理", "Crawler: スキーマ自動検出", "Athena+Glue Catalog連携が頻出"],
+ exam:"「ETL」「メタデータ管理」→Glue"},
+{id:"lakeformation", cat:"analytics", name:"Lake Formation", color:"var(--analytics)",
+ desc:"S3データレイクのセットアップ+アクセス制御",
+ details:["列/行レベルのきめ細かいアクセス制御", "Glue Data Catalogの上に構築"],
+ exam:"「データレイクのアクセス制御一元管理」→Lake Formation"},
+{id:"opensearch", cat:"analytics", name:"OpenSearch Service", color:"var(--analytics)",
+ desc:"全文検索+リアルタイムログ分析（旧Elasticsearch）",
+ details:["全文検索エンジン", "Kinesis→OpenSearchのパイプライン定番"],
+ exam:"「全文検索」「リアルタイムログ可視化」→OpenSearch"},
+
+// デプロイ (5)
+{id:"cfn", cat:"deploy", name:"CloudFormation", color:"var(--deploy)",
+ desc:"IaC（JSON/YAMLテンプレートでリソース自動構築）",
+ details:["StackSets: マルチアカウント/リージョン展開", "ドリフト検出、変更セット"],
+ exam:"「インフラ再現」「環境複製」→CFn/「マルチリージョン」→StackSets"},
+{id:"codepipeline", cat:"deploy", name:"CodePipeline", color:"var(--deploy)",
+ desc:"CI/CDパイプラインの自動化",
+ details:["Source→Build→Test→Deploy", "SAA試験では深く出ない"],
+ exam:"CI/CDの流れを理解しておく程度"},
+{id:"codebuild", cat:"deploy", name:"CodeBuild", color:"var(--deploy)",
+ desc:"フルマネージドビルドサービス",
+ details:["buildspec.ymlでビルド定義", "Docker環境でビルド実行"],
+ exam:"CI/CDの「ビルド」担当"},
+{id:"codedeploy", cat:"deploy", name:"CodeDeploy", color:"var(--deploy)",
+ desc:"EC2/Lambda/ECSへのデプロイ自動化",
+ details:["In-place: 既存で入れ替え", "Blue/Green: 新環境構築→切替(ダウンタイムゼロ)"],
+ exam:"「ダウンタイムゼロ」→Blue/Greenデプロイ"},
+{id:"ecr", cat:"deploy", name:"Amazon ECR", color:"var(--deploy)",
+ desc:"Dockerコンテナイメージレジストリ",
+ details:["ECS/EKSと統合", "イメージスキャンで脆弱性検出"],
+ exam:"コンテナイメージ管理。Inspector統合でスキャン"},
+
+// コスト管理 (5)
+{id:"costexplorer", cat:"cost", name:"Cost Explorer", color:"var(--cost)",
+ desc:"コストの可視化・分析・予測",
+ details:["過去13ヶ月+12ヶ月先予測", "RI/SP推奨機能"],
+ exam:"Cost Explorer=分析、Budgets=アラート通知"},
+{id:"budgets", cat:"cost", name:"AWS Budgets", color:"var(--cost)",
+ desc:"予算設定+閾値超過アラート",
+ details:["コスト/使用量/RI利用率の予算", "Budget Actions: 超過時に自動アクション"],
+ exam:"「閾値超えたら通知」→Budgets"},
+{id:"computeoptimizer", cat:"cost", name:"Compute Optimizer", color:"var(--cost)",
+ desc:"MLベースでコンピュートリソースの適正サイズを推奨",
+ details:["EC2/EBS/Lambda/ECSを分析", "コスト削減額の見積もり"],
+ exam:"「インスタンスタイプ最適化」→Compute Optimizer"},
+{id:"sp", cat:"cost", name:"Savings Plans", color:"var(--cost)",
+ desc:"1-3年コミットで最大72%割引",
+ details:["Compute SP: EC2/Lambda/Fargate横断(最も柔軟)", "EC2 Instance SP: 特定ファミリー(最大割引)"],
+ exam:"「柔軟+割引」→Compute SP"},
+{id:"ri", cat:"cost", name:"Reserved Instances", color:"var(--cost)",
+ desc:"1-3年予約割引（EC2/RDS/ElastiCache等）",
+ details:["全額前払い=最大割引/一部前払い/前払いなし", "Standard(変更不可)/Convertible(変更可)"],
+ exam:"「24/365安定稼働」→RI全額前払い"},
+];
+
+// ═══════════════════════════════════════════
+//  Category metadata
+// ═══════════════════════════════════════════
+const catMeta = {
+  compute:     { label:"コンピューティング", color:"var(--compute)" },
+  storage:     { label:"ストレージ",         color:"var(--storage)" },
+  db:          { label:"データベース",       color:"var(--db)" },
+  network:     { label:"ネットワーク",       color:"var(--network)" },
+  security:    { label:"セキュリティ",       color:"var(--security)" },
+  mgmt:        { label:"監視・管理",         color:"var(--mgmt)" },
+  integration: { label:"アプリ統合",         color:"var(--integration)" },
+  analytics:   { label:"分析",               color:"var(--analytics)" },
+  deploy:      { label:"デプロイ",           color:"var(--deploy)" },
+  cost:        { label:"コスト管理",         color:"var(--cost)" },
+};
+
+// ═══════════════════════════════════════════
+//  State
+// ═══════════════════════════════════════════
+const STORAGE_KEY = "aws_saa_drill_v1";
+let state = loadState();
+let currentCard = null;
+let currentRound = state.round || 0;
+let sessionStart = Date.now();
+let sessionCardsReviewed = 0;
+let sessionCorrect = 0;
+let streak = 0;
+let cardShownTime = 0;
+let totalCardTimeMs = 0;
+let filterCat = "all";
+let weakOnly = false;
+let isRevealed = false;
+
+function defaultCardState() {
+  return { level:0, interval:1, due:0, correctCount:0, lastResult:null, lastReviewTime:null };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return { cardStates:{}, round:0, totalReviews:0, totalCorrect:0 };
+}
+
+function saveState() {
+  state.round = currentRound;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function getCardState(id) {
+  if (!state.cardStates[id]) state.cardStates[id] = defaultCardState();
+  return state.cardStates[id];
+}
+
+// ═══════════════════════════════════════════
+//  Card selection
+// ═══════════════════════════════════════════
+function getFilteredCards() {
+  let pool = cards;
+  if (filterCat !== "all") pool = pool.filter(c => c.cat === filterCat);
+  if (weakOnly) pool = pool.filter(c => {
+    const s = getCardState(c.id);
+    return s.lastResult === "forgot" || s.lastResult === "unsure";
+  });
+  return pool;
+}
+
+function selectNextCard() {
+  const pool = getFilteredCards();
+  if (pool.length === 0) return null;
+
+  // Due cards (level ascending = weakest first)
+  const due = pool.filter(c => {
+    const s = getCardState(c.id);
+    return s.level > 0 && s.level < 5 && s.due <= currentRound;
+  }).sort((a, b) => getCardState(a.id).level - getCardState(b.id).level);
+
+  if (due.length > 0) return due[0];
+
+  // New cards (never seen)
+  const unseen = pool.filter(c => {
+    const s = getCardState(c.id);
+    return s.level === 0 && s.lastResult === null;
+  });
+  if (unseen.length > 0) return unseen[0];
+
+  // Cards that are due with level 0 but have been seen (forgot)
+  const forgot = pool.filter(c => {
+    const s = getCardState(c.id);
+    return s.level === 0 && s.lastResult !== null && s.due <= currentRound;
+  }).sort((a, b) => getCardState(a.id).due - getCardState(b.id).due);
+  if (forgot.length > 0) return forgot[0];
+
+  // Check if there are non-mastered cards with future due dates
+  const pending = pool.filter(c => {
+    const s = getCardState(c.id);
+    return s.level < 5 && s.due > currentRound;
+  });
+  if (pending.length > 0) {
+    // Advance round to next due card
+    const nextDue = Math.min(...pending.map(c => getCardState(c.id).due));
+    currentRound = nextDue;
+    return selectNextCard();
+  }
+
+  return null; // All mastered or no cards match filter
+}
+
+// ═══════════════════════════════════════════
+//  Display
+// ═══════════════════════════════════════════
+function showCard(card) {
+  currentCard = card;
+  isRevealed = false;
+  cardShownTime = Date.now();
+
+  const fc = document.getElementById("flashcard");
+  fc.classList.remove("revealed");
+  document.getElementById("eval-buttons").classList.remove("visible");
+  document.getElementById("complete-msg").style.display = "none";
+  document.getElementById("card-area").style.display = "";
+
+  const catColor = card.color;
+  const catInfo = catMeta[card.cat];
+
+  document.getElementById("cat-bar").style.background = catColor;
+  document.getElementById("cat-label").textContent = catInfo.label;
+  document.getElementById("cat-label").style.background = catColor.replace("var(", "").replace(")", "");
+  // Set the cat label background with alpha
+  const catLabelEl = document.getElementById("cat-label");
+  catLabelEl.style.cssText = `color:${catColor}; background:rgba(0,0,0,0.3); border:1px solid; border-color:${catColor};`;
+
+  document.getElementById("service-name").textContent = card.name;
+  document.getElementById("answer-desc").textContent = card.desc;
+
+  const detailsUl = document.getElementById("answer-details");
+  detailsUl.innerHTML = "";
+  card.details.forEach(d => {
+    const li = document.createElement("li");
+    li.textContent = d;
+    detailsUl.appendChild(li);
+  });
+
+  document.getElementById("answer-exam").innerHTML = '<strong>試験頻出:</strong> ' + card.exam;
+
+  // Card counter
+  const pool = getFilteredCards();
+  const masteredInPool = pool.filter(c => getCardState(c.id).level >= 5).length;
+  document.getElementById("card-counter").textContent =
+    `${masteredInPool} / ${pool.length} マスター済み（このフィルター内）`;
+}
+
+function showComplete() {
+  document.getElementById("card-area").style.display = "none";
+  document.getElementById("eval-buttons").classList.remove("visible");
+  const pool = getFilteredCards();
+  const mastered = pool.filter(c => getCardState(c.id).level >= 5).length;
+  const allMastered = cards.filter(c => getCardState(c.id).level >= 5).length;
+
+  const completeEl = document.getElementById("complete-msg");
+  completeEl.style.display = "";
+
+  if (allMastered >= cards.length) {
+    document.getElementById("complete-title").textContent = "全84サービス制覇！";
+    document.getElementById("complete-body").textContent = "おめでとうございます。全サービスをマスターしました。";
+  } else if (weakOnly && pool.length === 0) {
+    document.getElementById("complete-title").textContent = "苦手カードなし";
+    document.getElementById("complete-body").textContent = "現在「忘れてた」「あやしい」と評価したカードはありません。";
+  } else if (mastered >= pool.length && pool.length > 0) {
+    document.getElementById("complete-title").textContent = "カテゴリ完了！";
+    document.getElementById("complete-body").textContent = `このカテゴリの全${pool.length}枚をマスターしました。`;
+  } else {
+    document.getElementById("complete-title").textContent = "全カード完了！";
+    document.getElementById("complete-body").textContent = "現在のフィルターで出題するカードがありません。";
+  }
+}
+
+function revealCard() {
+  if (!currentCard || isRevealed) return;
+  isRevealed = true;
+  document.getElementById("flashcard").classList.add("revealed");
+  document.getElementById("eval-buttons").classList.add("visible");
+}
+
+// ═══════════════════════════════════════════
+//  Evaluation
+// ═══════════════════════════════════════════
+function evaluate(result) {
+  if (!currentCard) return;
+
+  const s = getCardState(currentCard.id);
+  const elapsed = Date.now() - cardShownTime;
+  totalCardTimeMs += elapsed;
+  sessionCardsReviewed++;
+  state.totalReviews++;
+
+  if (result === "knew") {
+    s.correctCount++;
+    s.interval = Math.min(s.interval * 2, 32);
+    s.level = Math.min(s.level + 1, 5);
+    s.due = currentRound + s.interval;
+    s.lastResult = "knew";
+    sessionCorrect++;
+    state.totalCorrect++;
+    streak++;
+  } else if (result === "unsure") {
+    s.correctCount = 0;
+    s.due = currentRound + s.interval;
+    s.lastResult = "unsure";
+    streak = 0;
+  } else { // forgot
+    s.correctCount = 0;
+    s.interval = 1;
+    s.level = Math.max(s.level - 1, 0);
+    s.due = currentRound + 1;
+    s.lastResult = "forgot";
+    streak = 0;
+  }
+
+  s.lastReviewTime = Date.now();
+
+  // Advance round
+  currentRound++;
+  saveState();
+  updateDashboard();
+
+  // Next card
+  const next = selectNextCard();
+  if (next) {
+    showCard(next);
+  } else {
+    showComplete();
+  }
+}
+
+// ═══════════════════════════════════════════
+//  Dashboard
+// ═══════════════════════════════════════════
+function updateDashboard() {
+  const allMastered = cards.filter(c => getCardState(c.id).level >= 5).length;
+  const learning = cards.filter(c => {
+    const s = getCardState(c.id);
+    return s.level > 0 && s.level < 5;
+  }).length;
+  const unseen = cards.filter(c => {
+    const s = getCardState(c.id);
+    return s.level === 0 && s.lastResult === null;
+  }).length;
+  // Cards at level 0 but seen (forgot back to 0)
+  const forgotToZero = cards.filter(c => {
+    const s = getCardState(c.id);
+    return s.level === 0 && s.lastResult !== null;
+  }).length;
+
+  const pct = Math.round((allMastered / cards.length) * 100);
+  document.getElementById("mastered-count").textContent = allMastered;
+  document.getElementById("mastered-pct").textContent = pct + "%";
+  document.getElementById("mastered-bar").style.width = pct + "%";
+
+  document.getElementById("stat-learning").textContent = learning + forgotToZero;
+  document.getElementById("stat-unseen").textContent = unseen;
+
+  if (sessionCardsReviewed > 0) {
+    const accPct = Math.round((sessionCorrect / sessionCardsReviewed) * 100);
+    document.getElementById("stat-accuracy").textContent = accPct + "%";
+    document.getElementById("stat-accuracy-detail").textContent = `${sessionCorrect}/${sessionCardsReviewed}`;
+  } else {
+    document.getElementById("stat-accuracy").textContent = "-";
+    document.getElementById("stat-accuracy-detail").textContent = "";
+  }
+
+  document.getElementById("stat-streak").textContent = streak;
+
+  const sessionMin = Math.round((Date.now() - sessionStart) / 60000);
+  document.getElementById("stat-session-time").textContent = sessionMin;
+
+  // Remaining time estimate
+  const remaining = cards.length - allMastered;
+  if (sessionCardsReviewed > 0 && remaining > 0) {
+    const avgMs = totalCardTimeMs / sessionCardsReviewed;
+    // Each non-mastered card needs ~3 reviews on average to master
+    const estMs = avgMs * remaining * 2.5;
+    const estMin = Math.max(1, Math.round(estMs / 60000));
+    document.getElementById("stat-remaining").textContent = "約" + estMin;
+  } else if (remaining === 0) {
+    document.getElementById("stat-remaining").textContent = "0";
+  } else {
+    document.getElementById("stat-remaining").textContent = "-";
+  }
+
+  // Category breakdown
+  updateBreakdown();
+}
+
+function updateBreakdown() {
+  const grid = document.getElementById("breakdown-grid");
+  grid.innerHTML = "";
+
+  const catOrder = ["compute","storage","db","network","security","mgmt","integration","analytics","deploy","cost"];
+  catOrder.forEach(cat => {
+    const catCards = cards.filter(c => c.cat === cat);
+    const mastered = catCards.filter(c => getCardState(c.id).level >= 5).length;
+    const pct = catCards.length > 0 ? Math.round((mastered / catCards.length) * 100) : 0;
+    const meta = catMeta[cat];
+
+    const row = document.createElement("div");
+    row.className = "cat-row";
+    row.innerHTML = `
+      <span class="cat-name" style="color:${meta.color}">${meta.label}</span>
+      <div class="bar-outer">
+        <div class="bar-inner" style="width:${pct}%;background:${meta.color}"></div>
+      </div>
+      <span class="cat-stat">${pct}% (${mastered}/${catCards.length})</span>
+    `;
+    grid.appendChild(row);
+  });
+}
+
+// ═══════════════════════════════════════════
+//  Controls
+// ═══════════════════════════════════════════
+document.getElementById("cat-filter").addEventListener("change", function() {
+  filterCat = this.value;
+  startDrill();
+});
+
+function toggleWeakOnly() {
+  weakOnly = !weakOnly;
+  const btn = document.getElementById("btn-weak");
+  btn.classList.toggle("active-filter", weakOnly);
+  startDrill();
+}
+
+function resetProgress() {
+  if (!confirm("全ての学習進捗をリセットしますか？\nこの操作は元に戻せません。")) return;
+  state = { cardStates:{}, round:0, totalReviews:0, totalCorrect:0 };
+  currentRound = 0;
+  sessionCardsReviewed = 0;
+  sessionCorrect = 0;
+  streak = 0;
+  totalCardTimeMs = 0;
+  sessionStart = Date.now();
+  saveState();
+  startDrill();
+}
+
+function restartSession() {
+  // For "もう一周する" — reset due dates for mastered cards in current filter
+  const pool = getFilteredCards();
+  pool.forEach(c => {
+    const s = getCardState(c.id);
+    if (s.level >= 5) {
+      s.level = 3;
+      s.interval = 4;
+      s.due = currentRound;
+      s.lastResult = null;
+    }
+  });
+  saveState();
+  startDrill();
+}
+
+// ═══════════════════════════════════════════
+//  Keyboard shortcuts
+// ═══════════════════════════════════════════
+document.addEventListener("keydown", function(e) {
+  if (e.key === " " || e.code === "Space") {
+    e.preventDefault();
+    if (!isRevealed && currentCard) revealCard();
+  } else if (e.key === "1" && isRevealed) {
+    evaluate("forgot");
+  } else if (e.key === "2" && isRevealed) {
+    evaluate("unsure");
+  } else if (e.key === "3" && isRevealed) {
+    evaluate("knew");
+  }
+});
+
+// ═══════════════════════════════════════════
+//  Session timer
+// ═══════════════════════════════════════════
+setInterval(() => {
+  const min = Math.round((Date.now() - sessionStart) / 60000);
+  document.getElementById("stat-session-time").textContent = min;
+}, 10000);
+
+// ═══════════════════════════════════════════
+//  Init
+// ═══════════════════════════════════════════
+function startDrill() {
+  updateDashboard();
+  const next = selectNextCard();
+  if (next) {
+    showCard(next);
+  } else {
+    showComplete();
+  }
+}
+
+startDrill();
+</script>
+</body>
+</html>

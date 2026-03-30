@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS SAA-C03 選択フローチャート</title>
+<style>
+:root {
+  --bg: #0d1117; --surface: #161b22; --border: #30363d; --text: #e6edf3; --text-dim: #8b949e;
+  --compute: #FF9900; --storage: #3ECF8E; --db: #4A90D9; --network: #A371F7;
+  --security: #F85149; --mgmt: #39D2C0; --integration: #DB61A2; --analytics: #F0C000;
+  --yes: #3ECF8E; --no: #F85149; --accent: #58a6ff;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); padding:20px; }
+.header { text-align:center; margin-bottom:30px; }
+.header h1 { font-size:2rem; margin-bottom:8px; background:linear-gradient(135deg,var(--yes),var(--accent),var(--network)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.header .subtitle { color:var(--text-dim); font-size:0.95rem; }
+
+nav { display:flex; justify-content:center; gap:8px; margin-bottom:24px; flex-wrap:wrap; }
+nav a { color:var(--text-dim); background:var(--surface); border:1px solid var(--border); padding:6px 14px; border-radius:6px; text-decoration:none; font-size:0.85rem; transition:all .2s; }
+nav a:hover, nav a.active { color:var(--text); border-color:var(--compute); }
+
+.flows { display:flex; flex-direction:column; gap:28px; max-width:1000px; margin:0 auto; }
+
+.flow-section { background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+.flow-header { padding:14px 20px; display:flex; align-items:center; gap:10px; border-bottom:1px solid var(--border); cursor:pointer; }
+.flow-header .icon { font-size:1.4rem; }
+.flow-header h2 { font-size:1.1rem; font-weight:600; }
+
+.flow-body { padding:20px; }
+
+/* フローチャート CSS */
+.flow { display:flex; flex-direction:column; align-items:center; gap:0; }
+.q { background:rgba(88,166,255,0.1); border:2px solid var(--accent); border-radius:12px; padding:12px 20px; font-size:0.9rem; font-weight:600; text-align:center; max-width:300px; position:relative; }
+.connector { display:flex; align-items:stretch; gap:0; }
+.branch { display:flex; flex-direction:column; align-items:center; }
+.branch-label { font-size:0.75rem; font-weight:700; padding:4px 0; }
+.branch-label.yes { color:var(--yes); }
+.branch-label.no { color:var(--no); }
+.arrow-down { width:2px; height:20px; background:var(--border); margin:0 auto; }
+.arrow-split { display:flex; justify-content:center; gap:60px; padding-top:4px; }
+
+.answer { border-radius:8px; padding:10px 16px; font-size:0.85rem; font-weight:600; text-align:center; max-width:220px; }
+.answer.compute { background:rgba(255,153,0,0.15); border:1px solid var(--compute); color:var(--compute); }
+.answer.storage { background:rgba(62,207,142,0.15); border:1px solid var(--storage); color:var(--storage); }
+.answer.db { background:rgba(74,144,217,0.15); border:1px solid var(--db); color:var(--db); }
+.answer.network { background:rgba(163,113,247,0.15); border:1px solid var(--network); color:var(--network); }
+.answer.security { background:rgba(248,81,73,0.15); border:1px solid var(--security); color:var(--security); }
+.answer.integration { background:rgba(219,97,162,0.15); border:1px solid var(--integration); color:var(--integration); }
+.answer small { display:block; font-weight:400; font-size:0.75rem; color:var(--text-dim); margin-top:4px; }
+
+/* テーブル型フロー */
+.flow-table { width:100%; border-collapse:collapse; font-size:0.85rem; }
+.flow-table th { text-align:left; padding:10px 14px; color:var(--accent); border-bottom:2px solid var(--border); font-weight:600; }
+.flow-table td { padding:10px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+.flow-table tr:last-child td { border-bottom:none; }
+.kw { display:inline-block; background:rgba(88,166,255,0.1); border:1px solid rgba(88,166,255,0.3); padding:2px 8px; border-radius:4px; font-size:0.78rem; margin:2px; color:var(--accent); }
+.result { font-weight:600; }
+
+@media print {
+  :root { --bg:#fff; --surface:#fff; --border:#ddd; --text:#000; --text-dim:#555; }
+  nav { display:none; }
+  .flow-section { break-inside:avoid; }
+}
+@media (max-width:600px) {
+  .arrow-split { gap:20px; }
+  .answer { max-width:140px; font-size:0.78rem; }
+  .q { max-width:220px; font-size:0.82rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>AWS SAA-C03 選択フローチャート</h1>
+  <p class="subtitle">「この要件ならどのサービス？」をキーワードで即判断</p>
+</div>
+
+<nav>
+  <a href="aws_saa_map.html">全サービスマップ</a>
+  <a href="aws_saa_compare.html">比較チートシート</a>
+  <a href="aws_saa_flow.html" class="active">選択フローチャート</a>
+  <a href="aws_saa_scenarios.html">シナリオ集</a>
+  <a href="aws_saa_patterns.html">構成パターン</a>
+  <a href="aws_saa_drill.html">学習ドリル</a>
+</nav>
+
+<div class="flows">
+
+<!-- ═══ コンピュート選択 ═══ -->
+<div class="flow-section">
+  <div class="flow-header" style="border-left:4px solid var(--compute)">
+    <span class="icon">&#9881;</span>
+    <h2 style="color:var(--compute)">コンピュート: 何で動かす？</h2>
+  </div>
+  <div class="flow-body">
+    <table class="flow-table">
+      <tr><th>キーワード</th><th>答え</th></tr>
+      <tr>
+        <td><span class="kw">短時間</span><span class="kw">イベント駆動</span><span class="kw">サーバーレス</span><span class="kw">15分以内</span></td>
+        <td class="result" style="color:var(--compute)">Lambda</td>
+      </tr>
+      <tr>
+        <td><span class="kw">コンテナ</span><span class="kw">Docker</span><span class="kw">管理不要</span></td>
+        <td class="result" style="color:var(--compute)">Fargate (ECS/EKS)</td>
+      </tr>
+      <tr>
+        <td><span class="kw">コンテナ</span><span class="kw">Kubernetes</span><span class="kw">マルチクラウド移植</span></td>
+        <td class="result" style="color:var(--compute)">EKS</td>
+      </tr>
+      <tr>
+        <td><span class="kw">OS制御</span><span class="kw">GPU</span><span class="kw">特殊要件</span><span class="kw">ライセンス</span></td>
+        <td class="result" style="color:var(--compute)">EC2</td>
+      </tr>
+      <tr>
+        <td><span class="kw">バッチ処理</span><span class="kw">15分超え</span><span class="kw">大量ジョブ</span></td>
+        <td class="result" style="color:var(--compute)">AWS Batch</td>
+      </tr>
+      <tr>
+        <td><span class="kw">Webアプリ</span><span class="kw">手軽にデプロイ</span><span class="kw">管理最小</span></td>
+        <td class="result" style="color:var(--compute)">Elastic Beanstalk</td>
+      </tr>
+      <tr>
+        <td><span class="kw">オンプレミス</span><span class="kw">データレジデンシー</span><span class="kw">低レイテンシー</span></td>
+        <td class="result" style="color:var(--compute)">Outposts</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- ═══ ストレージ選択 ═══ -->
+<div class="flow-section">
+  <div class="flow-header" style="border-left:4px solid var(--storage)">
+    <span class="icon">&#128451;</span>
+    <h2 style="color:var(--storage)">ストレージ: どこに保存する？</h2>
+  </div>
+  <div class="flow-body">
+    <table class="flow-table">
+      <tr><th>キーワード</th><th>答え</th></tr>
+      <tr>
+        <td><span class="kw">EC2のディスク</span><span class="kw">ブロックストレージ</span><span class="kw">高IOPS</span></td>
+        <td class="result" style="color:var(--storage)">EBS<br><small>汎用→gp3 / 高IOPS→io2 / ログ→st1</small></td>
+      </tr>
+      <tr>
+        <td><span class="kw">複数EC2で共有</span><span class="kw">NFS</span><span class="kw">Linux</span></td>
+        <td class="result" style="color:var(--storage)">EFS</td>
+      </tr>
+      <tr>
+        <td><span class="kw">Windows</span><span class="kw">SMB</span><span class="kw">Active Directory</span></td>
+        <td class="result" style="color:var(--storage)">FSx for Windows</td>
+      </tr>
+      <tr>
+        <td><span class="kw">HPC</span><span class="kw">高性能ファイルシステム</span></td>
+        <td class="result" style="color:var(--storage)">FSx for Lustre</td>
+      </tr>
+      <tr>
+        <td><span class="kw">オブジェクト</span><span class="kw">静的ファイル</span><span class="kw">バックアップ</span><span class="kw">データレイク</span></td>
+        <td class="result" style="color:var(--storage)">S3</td>
+      </tr>
+      <tr>
+        <td><span class="kw">長期アーカイブ</span><span class="kw">7-10年保存</span><span class="kw">最小コスト</span></td>
+        <td class="result" style="color:var(--storage)">S3 Glacier Deep Archive</td>
+      </tr>
+      <tr>
+        <td><span class="kw">大容量移行</span><span class="kw">ネットワーク遅い</span><span class="kw">物理転送</span></td>
+        <td class="result" style="color:var(--storage)">Snow Family</td>
+      </tr>
+      <tr>
+        <td><span class="kw">オンプレ⇔AWS</span><span class="kw">ハイブリッド常時</span></td>
+        <td class="result" style="color:var(--storage)">Storage Gateway</td>
+      </tr>
+      <tr>
+        <td><span class="kw">オンプレ⇔AWS</span><span class="kw">一括転送</span><span class="kw">定期同期</span></td>
+        <td class="result" style="color:var(--storage)">DataSync</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- ═══ データベース選択 ═══ -->
+<div class="flow-section">
+  <div class="flow-header" style="border-left:4px solid var(--db)">
+    <span class="icon">&#128202;</span>
+    <h2 style="color:var(--db)">データベース: どこにデータを入れる？</h2>
+  </div>
+  <div class="flow-body">
+    <table class="flow-table">
+      <tr><th>キーワード</th><th>答え</th></tr>
+      <tr>
+        <td><span class="kw">SQL</span><span class="kw">リレーショナル</span><span class="kw">MySQL/PG</span><span class="kw">高可用性</span></td>
+        <td class="result" style="color:var(--db)">Aurora<br><small>不規則ワークロード→Aurora Serverless</small></td>
+      </tr>
+      <tr>
+        <td><span class="kw">Oracle</span><span class="kw">SQL Server</span><span class="kw">小規模RDB</span></td>
+        <td class="result" style="color:var(--db)">RDS</td>
+      </tr>
+      <tr>
+        <td><span class="kw">キーバリュー</span><span class="kw">ミリ秒</span><span class="kw">無限スケール</span><span class="kw">NoSQL</span></td>
+        <td class="result" style="color:var(--db)">DynamoDB<br><small>マイクロ秒→DAX / マルチリージョン→Global Table</small></td>
+      </tr>
+      <tr>
+        <td><span class="kw">キャッシュ</span><span class="kw">セッション管理</span><span class="kw">インメモリ</span></td>
+        <td class="result" style="color:var(--db)">ElastiCache<br><small>高可用性→Redis / シンプル→Memcached</small></td>
+      </tr>
+      <tr>
+        <td><span class="kw">OLAP</span><span class="kw">DWH</span><span class="kw">大量分析</span><span class="kw">BI</span></td>
+        <td class="result" style="color:var(--db)">Redshift</td>
+      </tr>
+      <tr>
+        <td><span class="kw">グラフ</span><span class="kw">関係性</span><span class="kw">SNS</span><span class="kw">推薦</span></td>
+        <td class="result" style="color:var(--db)">Neptune</td>
+      </tr>
+      <tr>
+        <td><span class="kw">MongoDB互換</span><span class="kw">ドキュメント</span><span class="kw">JSON</span></td>
+        <td class="result" style="color:var(--db)">DocumentDB</td>
+      </tr>
+      <tr>
+        <td><span class="kw">台帳</span><span class="kw">改ざん防止</span><span class="kw">監査証跡</span></td>
+        <td class="result" style="color:var(--db)">QLDB</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- ═══ ネットワーク選択 ═══ -->
+<div class="flow-section">
+  <div class="flow-header" style="border-left:4px solid var(--network)">
+    <span class="icon">&#127760;</span>
+    <h2 style="color:var(--network)">ネットワーク: どうつなぐ？</h2>
+  </div>
+  <div class="flow-body">
+    <table class="flow-table">
+      <tr><th>キーワード</th><th>答え</th></tr>
+      <tr>
+        <td><span class="kw">オンプレ⇔AWS</span><span class="kw">専用線</span><span class="kw">安定帯域</span></td>
+        <td class="result" style="color:var(--network)">Direct Connect<br><small>すぐ必要→VPN / 冗長→DX+VPN</small></td>
+      </tr>
+      <tr>
+        <td><span class="kw">VPC同士</span><span class="kw">2-3個</span></td>
+        <td class="result" style="color:var(--network)">VPCピアリング</td>
+      </tr>
+      <tr>
+        <td><span class="kw">VPC多数</span><span class="kw">ハブ&スポーク</span><span class="kw">一元管理</span></td>
+        <td class="result" style="color:var(--network)">Transit Gateway</td>
+      </tr>
+      <tr>
+        <td><span class="kw">AWS→AWS</span><span class="kw">プライベート接続</span><span class="kw">インターネット経由しない</span></td>
+        <td class="result" style="color:var(--network)">VPCエンドポイント<br><small>S3/DynamoDB→ゲートウェイ型(無料) / 他→インターフェース型</small></td>
+      </tr>
+      <tr>
+        <td><span class="kw">グローバル配信</span><span class="kw">キャッシュ</span><span class="kw">静的コンテンツ</span></td>
+        <td class="result" style="color:var(--network)">CloudFront</td>
+      </tr>
+      <tr>
+        <td><span class="kw">グローバル</span><span class="kw">TCP/UDP</span><span class="kw">固定IP</span><span class="kw">ゲーム</span></td>
+        <td class="result" style="color:var(--network)">Global Accelerator</td>
+      </tr>
+      <tr>
+        <td><span class="kw">DNS</span><span class="kw">フェイルオーバー</span><span class="kw">DR</span></td>
+        <td class="result" style="color:var(--network)">Route 53</td>
+      </tr>
+      <tr>
+        <td><span class="kw">プライベートサブネット</span><span class="kw">インターネットアクセス</span><span class="kw">アウトバウンドのみ</span></td>
+        <td class="result" style="color:var(--network)">NAT Gateway</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- ═══ セキュリティ選択 ═══ -->
+<div class="flow-section">
+  <div class="flow-header" style="border-left:4px solid var(--security)">
+    <span class="icon">&#128274;</span>
+    <h2 style="color:var(--security)">セキュリティ: どう守る？</h2>
+  </div>
+  <div class="flow-body">
+    <table class="flow-table">
+      <tr><th>キーワード</th><th>答え</th></tr>
+      <tr>
+        <td><span class="kw">SQLインジェクション</span><span class="kw">XSS</span><span class="kw">IPブロック</span><span class="kw">レート制限</span></td>
+        <td class="result" style="color:var(--security)">WAF</td>
+      </tr>
+      <tr>
+        <td><span class="kw">DDoS</span><span class="kw">L3/L4攻撃</span></td>
+        <td class="result" style="color:var(--security)">Shield<br><small>24/7専門チーム→Shield Advanced</small></td>
+      </tr>
+      <tr>
+        <td><span class="kw">暗号化キー</span><span class="kw">キーローテーション</span><span class="kw">監査</span></td>
+        <td class="result" style="color:var(--security)">KMS</td>
+      </tr>
+      <tr>
+        <td><span class="kw">DBパスワード</span><span class="kw">自動ローテーション</span><span class="kw">認証情報管理</span></td>
+        <td class="result" style="color:var(--security)">Secrets Manager</td>
+      </tr>
+      <tr>
+        <td><span class="kw">SSL/TLS</span><span class="kw">HTTPS</span><span class="kw">証明書</span></td>
+        <td class="result" style="color:var(--security)">ACM</td>
+      </tr>
+      <tr>
+        <td><span class="kw">脅威検出</span><span class="kw">不正アクセス</span><span class="kw">異常行動</span></td>
+        <td class="result" style="color:var(--security)">GuardDuty</td>
+      </tr>
+      <tr>
+        <td><span class="kw">脆弱性スキャン</span><span class="kw">CVE</span><span class="kw">パッチ評価</span></td>
+        <td class="result" style="color:var(--security)">Inspector</td>
+      </tr>
+      <tr>
+        <td><span class="kw">S3の個人情報</span><span class="kw">PII</span><span class="kw">データ分類</span></td>
+        <td class="result" style="color:var(--security)">Macie</td>
+      </tr>
+      <tr>
+        <td><span class="kw">モバイルアプリ</span><span class="kw">ユーザー認証</span><span class="kw">サインアップ</span></td>
+        <td class="result" style="color:var(--security)">Cognito</td>
+      </tr>
+      <tr>
+        <td><span class="kw">マルチアカウント</span><span class="kw">SSO</span><span class="kw">一元アクセス管理</span></td>
+        <td class="result" style="color:var(--security)">IAM Identity Center</td>
+      </tr>
+      <tr>
+        <td><span class="kw">アカウント制限</span><span class="kw">ガードレール</span><span class="kw">組織全体制限</span></td>
+        <td class="result" style="color:var(--security)">Organizations + SCP</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- ═══ アプリ統合選択 ═══ -->
+<div class="flow-section">
+  <div class="flow-header" style="border-left:4px solid var(--integration)">
+    <span class="icon">&#128279;</span>
+    <h2 style="color:var(--integration)">アプリ統合: どうつなげる？</h2>
+  </div>
+  <div class="flow-body">
+    <table class="flow-table">
+      <tr><th>キーワード</th><th>答え</th></tr>
+      <tr>
+        <td><span class="kw">キュー</span><span class="kw">1対1</span><span class="kw">非同期</span><span class="kw">デカップリング</span></td>
+        <td class="result" style="color:var(--integration)">SQS<br><small>順序保証→FIFO / 失敗メッセージ→DLQ</small></td>
+      </tr>
+      <tr>
+        <td><span class="kw">1対多</span><span class="kw">通知</span><span class="kw">ファンアウト</span></td>
+        <td class="result" style="color:var(--integration)">SNS (+SQSで各処理)</td>
+      </tr>
+      <tr>
+        <td><span class="kw">AWSイベント</span><span class="kw">スケジュール</span><span class="kw">cron</span></td>
+        <td class="result" style="color:var(--integration)">EventBridge</td>
+      </tr>
+      <tr>
+        <td><span class="kw">ワークフロー</span><span class="kw">複数Lambda順序</span><span class="kw">条件分岐</span></td>
+        <td class="result" style="color:var(--integration)">Step Functions</td>
+      </tr>
+      <tr>
+        <td><span class="kw">リアルタイム</span><span class="kw">ストリーミング</span><span class="kw">ログ取り込み</span></td>
+        <td class="result" style="color:var(--integration)">Kinesis<br><small>カスタム処理→Streams / S3配信→Firehose</small></td>
+      </tr>
+      <tr>
+        <td><span class="kw">既存MQ</span><span class="kw">JMS</span><span class="kw">AMQP</span><span class="kw">MQTT</span></td>
+        <td class="result" style="color:var(--integration)">Amazon MQ</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- ═══ 監視・管理選択 ═══ -->
+<div class="flow-section">
+  <div class="flow-header" style="border-left:4px solid var(--mgmt)">
+    <span class="icon">&#128065;</span>
+    <h2 style="color:var(--mgmt)">監視・管理: 何を見る？</h2>
+  </div>
+  <div class="flow-body">
+    <table class="flow-table">
+      <tr><th>キーワード</th><th>答え</th></tr>
+      <tr>
+        <td><span class="kw">CPU使用率</span><span class="kw">メトリクス</span><span class="kw">アラーム</span><span class="kw">ログ収集</span></td>
+        <td class="result" style="color:var(--mgmt)">CloudWatch<br><small>メモリ監視→エージェント必要</small></td>
+      </tr>
+      <tr>
+        <td><span class="kw">誰がやった</span><span class="kw">API操作</span><span class="kw">監査証跡</span></td>
+        <td class="result" style="color:var(--mgmt)">CloudTrail</td>
+      </tr>
+      <tr>
+        <td><span class="kw">設定が正しいか</span><span class="kw">コンプライアンス</span><span class="kw">変更履歴</span></td>
+        <td class="result" style="color:var(--mgmt)">Config</td>
+      </tr>
+      <tr>
+        <td><span class="kw">SSHなしアクセス</span><span class="kw">パッチ管理</span><span class="kw">設定値管理</span></td>
+        <td class="result" style="color:var(--mgmt)">Systems Manager</td>
+      </tr>
+      <tr>
+        <td><span class="kw">ベストプラクティス</span><span class="kw">未使用リソース</span><span class="kw">制限チェック</span></td>
+        <td class="result" style="color:var(--mgmt)">Trusted Advisor</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- ═══ コスト最適化 ═══ -->
+<div class="flow-section">
+  <div class="flow-header" style="border-left:4px solid #7EE787">
+    <span class="icon">&#128176;</span>
+    <h2 style="color:#7EE787">コスト: どう節約する？</h2>
+  </div>
+  <div class="flow-body">
+    <table class="flow-table">
+      <tr><th>キーワード</th><th>答え</th></tr>
+      <tr>
+        <td><span class="kw">コスト分析</span><span class="kw">傾向</span><span class="kw">予測</span></td>
+        <td class="result" style="color:#7EE787">Cost Explorer</td>
+      </tr>
+      <tr>
+        <td><span class="kw">予算超過</span><span class="kw">アラート</span><span class="kw">閾値通知</span></td>
+        <td class="result" style="color:#7EE787">Budgets</td>
+      </tr>
+      <tr>
+        <td><span class="kw">インスタンスサイズ</span><span class="kw">適正化</span><span class="kw">リソース最適化</span></td>
+        <td class="result" style="color:#7EE787">Compute Optimizer</td>
+      </tr>
+      <tr>
+        <td><span class="kw">24/365稼働</span><span class="kw">長期契約</span><span class="kw">割引</span></td>
+        <td class="result" style="color:#7EE787">RI / Savings Plans<br><small>柔軟→Compute SP / 最大割引→RI全額前払い</small></td>
+      </tr>
+      <tr>
+        <td><span class="kw">中断OK</span><span class="kw">バッチ</span><span class="kw">最安</span></td>
+        <td class="result" style="color:#7EE787">スポットインスタンス</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+</div>
+
+<div style="text-align:center;margin-top:30px;padding:20px;color:var(--text-dim);font-size:0.8rem;border-top:1px solid var(--border)">
+  AWS SAA-C03 選択フローチャート | キーワード→サービス即引き | 2026年3月作成
+</div>
+
+</body>
+</html>

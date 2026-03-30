@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS SAA-C03 アーキテクチャパターン集</title>
+<style>
+:root {
+  --bg: #0d1117; --surface: #161b22; --border: #30363d; --text: #e6edf3; --text-dim: #8b949e;
+  --compute: #FF9900; --storage: #3ECF8E; --db: #4A90D9; --network: #A371F7;
+  --security: #F85149; --mgmt: #39D2C0; --integration: #DB61A2; --cost: #7EE787;
+  --accent: #58a6ff;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); padding:20px; }
+.header { text-align:center; margin-bottom:30px; }
+.header h1 { font-size:2rem; margin-bottom:8px; background:linear-gradient(135deg,var(--network),var(--compute),var(--db)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.header .subtitle { color:var(--text-dim); font-size:0.95rem; }
+
+nav { display:flex; justify-content:center; gap:8px; margin-bottom:24px; flex-wrap:wrap; }
+nav a { color:var(--text-dim); background:var(--surface); border:1px solid var(--border); padding:6px 14px; border-radius:6px; text-decoration:none; font-size:0.85rem; transition:all .2s; }
+nav a:hover, nav a.active { color:var(--text); border-color:var(--compute); }
+
+.patterns { display:flex; flex-direction:column; gap:24px; max-width:1000px; margin:0 auto; }
+
+.pattern { background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+.pattern-header { padding:14px 20px; border-bottom:1px solid var(--border); }
+.pattern-header h2 { font-size:1.1rem; font-weight:600; }
+.pattern-header .desc { color:var(--text-dim); font-size:0.85rem; margin-top:4px; }
+.pattern-header .freq { display:inline-block; margin-top:6px; padding:2px 10px; border-radius:4px; font-size:0.7rem; font-weight:600; }
+.freq-high { background:rgba(248,81,73,0.15); color:var(--security); }
+.freq-mid { background:rgba(255,153,0,0.15); color:var(--compute); }
+
+.pattern-body { padding:20px; }
+
+/* ASCII構成図 */
+.arch-diagram { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:20px; font-family:'Cascadia Code','Fira Code','Consolas',monospace; font-size:0.82rem; line-height:1.8; overflow-x:auto; white-space:pre; margin-bottom:16px; }
+
+.box { display:inline-block; border:2px solid; border-radius:6px; padding:4px 12px; font-weight:600; font-size:0.8rem; }
+
+.pattern-notes { font-size:0.83rem; line-height:1.7; }
+.pattern-notes ul { list-style:none; padding-left:0; }
+.pattern-notes li { padding:4px 0; color:var(--text-dim); }
+.pattern-notes li::before { content:''; display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--accent); margin-right:10px; vertical-align:middle; }
+.pattern-notes li strong { color:var(--text); }
+
+.key-point { background:rgba(88,166,255,0.08); border-left:3px solid var(--accent); padding:10px 14px; border-radius:0 6px 6px 0; margin-top:12px; font-size:0.82rem; color:var(--text-dim); }
+.key-point strong { color:var(--accent); }
+
+@media print {
+  :root { --bg:#fff; --surface:#fff; --border:#ddd; --text:#000; --text-dim:#555; }
+  nav { display:none; }
+  .pattern { break-inside:avoid; }
+}
+@media (max-width:600px) {
+  .arch-diagram { font-size:0.7rem; padding:12px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>AWS SAA-C03 アーキテクチャパターン集</h1>
+  <p class="subtitle">試験に頻出する定番構成を図で覚える</p>
+</div>
+
+<nav>
+  <a href="aws_saa_map.html">全サービスマップ</a>
+  <a href="aws_saa_compare.html">比較チートシート</a>
+  <a href="aws_saa_flow.html">選択フローチャート</a>
+  <a href="aws_saa_scenarios.html">シナリオ集</a>
+  <a href="aws_saa_patterns.html" class="active">構成パターン</a>
+  <a href="aws_saa_drill.html">学習ドリル</a>
+</nav>
+
+<div class="patterns">
+
+<!-- ═══ パターン1: サーバーレス3点セット ═══ -->
+<div class="pattern">
+  <div class="pattern-header" style="border-left:4px solid var(--compute)">
+    <h2 style="color:var(--compute)">1. サーバーレス3点セット</h2>
+    <div class="desc">REST APIバックエンドの王道構成</div>
+    <span class="freq freq-high">超頻出</span>
+  </div>
+  <div class="pattern-body">
+    <div class="arch-diagram" style="color:var(--text)">
+<span style="color:var(--text-dim)">Client</span>
+  │
+  ▼
+<span style="color:var(--security)">[ Cognito ]</span> ─── 認証
+  │
+  ▼
+<span style="color:var(--network)">[ API Gateway ]</span> ─── REST/HTTP API受付
+  │
+  ▼
+<span style="color:var(--compute)">[ Lambda ]</span> ─── ビジネスロジック
+  │
+  ▼
+<span style="color:var(--db)">[ DynamoDB ]</span> ─── データ保存</div>
+    <div class="pattern-notes">
+      <ul>
+        <li><strong>全てフルマネージド</strong>、自動スケーリング、使った分だけ課金</li>
+        <li>認証は<strong>Cognito User Pool</strong>と統合</li>
+        <li>静的フロントエンドは<strong>S3 + CloudFront</strong>で配信</li>
+        <li>RDBが必要なら DynamoDB → <strong>Aurora Serverless</strong> に置き換え</li>
+      </ul>
+    </div>
+    <div class="key-point"><strong>試験キーワード</strong>: 「サーバーレス」「管理不要」「使った分だけ」「REST API」</div>
+  </div>
+</div>
+
+<!-- ═══ パターン2: SNS+SQSファンアウト ═══ -->
+<div class="pattern">
+  <div class="pattern-header" style="border-left:4px solid var(--integration)">
+    <h2 style="color:var(--integration)">2. SNS + SQS ファンアウトパターン</h2>
+    <div class="desc">1つのイベントを複数の独立した処理に分配</div>
+    <span class="freq freq-high">超頻出</span>
+  </div>
+  <div class="pattern-body">
+    <div class="arch-diagram" style="color:var(--text)">
+                         ┌─ <span style="color:var(--integration)">[ SQS: 在庫更新 ]</span> ─→ <span style="color:var(--compute)">[ Lambda ]</span>
+                         │
+<span style="color:var(--text-dim)">注文イベント</span> ─→ <span style="color:var(--integration)">[ SNS Topic ]</span> ─┼─ <span style="color:var(--integration)">[ SQS: メール通知 ]</span> ─→ <span style="color:var(--compute)">[ Lambda ]</span>
+                         │
+                         └─ <span style="color:var(--integration)">[ SQS: 分析記録 ]</span> ─→ <span style="color:var(--compute)">[ Lambda ]</span></div>
+    <div class="pattern-notes">
+      <ul>
+        <li><strong>SNS</strong>でPub/Sub（1対多配信）、各<strong>SQS</strong>で独立処理</li>
+        <li>各処理が<strong>独立して失敗・リトライ</strong>可能</li>
+        <li>処理失敗時は<strong>DLQ（デッドレターキュー）</strong>に隔離</li>
+        <li>処理の追加・削除がSNSサブスクリプションの変更だけで可能</li>
+      </ul>
+    </div>
+    <div class="key-point"><strong>試験キーワード</strong>: 「1つのイベントで複数処理」「疎結合」「独立してスケール」</div>
+  </div>
+</div>
+
+<!-- ═══ パターン3: 高可用性Webアプリ ═══ -->
+<div class="pattern">
+  <div class="pattern-header" style="border-left:4px solid var(--db)">
+    <h2 style="color:var(--db)">3. 高可用性Webアプリ（マルチAZ）</h2>
+    <div class="desc">ALB + Auto Scaling + RDS Multi-AZの鉄板構成</div>
+    <span class="freq freq-high">超頻出</span>
+  </div>
+  <div class="pattern-body">
+    <div class="arch-diagram" style="color:var(--text)">
+<span style="color:var(--text-dim)">Users</span> ─→ <span style="color:var(--network)">[ Route 53 ]</span> ─→ <span style="color:var(--network)">[ CloudFront ]</span>
+                                    │
+                            ┌───────┴───────┐
+                            ▼               ▼
+                    <span style="color:var(--network)">[ ALB ]</span>      <span style="color:var(--storage)">[ S3: 静的 ]</span>
+                    ┌───┴───┐
+                    ▼       ▼
+            ┌──── AZ-a ────┐  ┌──── AZ-b ────┐
+            │<span style="color:var(--compute)"> [ EC2 ]</span>      │  │<span style="color:var(--compute)"> [ EC2 ]</span>      │
+            │<span style="color:var(--compute)"> [ EC2 ]</span>      │  │<span style="color:var(--compute)"> [ EC2 ]</span>      │
+            │  Auto Scaling │  │  Auto Scaling │
+            └───────────────┘  └───────────────┘
+                    │                   │
+                    ▼                   ▼
+            <span style="color:var(--db)">[ RDS Primary ]</span>     <span style="color:var(--db)">[ RDS Standby ]</span>
+               (AZ-a)             (AZ-b, 同期)</div>
+    <div class="pattern-notes">
+      <ul>
+        <li><strong>最低2AZ</strong>にEC2を分散配置</li>
+        <li>ALBでヘルスチェック＋トラフィック分散</li>
+        <li>Auto Scalingでターゲット追跡（CPU使用率等）</li>
+        <li>RDS Multi-AZ = <strong>フェイルオーバー用</strong>（読取分散ではない）</li>
+        <li>読取負荷が高い場合→<strong>リードレプリカ</strong>を追加</li>
+      </ul>
+    </div>
+    <div class="key-point"><strong>試験キーワード</strong>: 「高可用性」「マルチAZ」「自動スケーリング」「フェイルオーバー」</div>
+  </div>
+</div>
+
+<!-- ═══ パターン4: 静的Webサイトホスティング ═══ -->
+<div class="pattern">
+  <div class="pattern-header" style="border-left:4px solid var(--storage)">
+    <h2 style="color:var(--storage)">4. S3 + CloudFront 静的サイト</h2>
+    <div class="desc">静的コンテンツの高速グローバル配信</div>
+    <span class="freq freq-high">超頻出</span>
+  </div>
+  <div class="pattern-body">
+    <div class="arch-diagram" style="color:var(--text)">
+<span style="color:var(--text-dim)">Users（世界中）</span>
+  │
+  ▼
+<span style="color:var(--network)">[ CloudFront ]</span> ─── エッジキャッシュ、HTTPS
+  │                  │
+  │ OAC              │ <span style="color:var(--security)">[ ACM ]</span> SSL証明書
+  ▼                  │
+<span style="color:var(--storage)">[ S3 Bucket ]</span> ──── <span style="color:var(--security)">バケットポリシー: CloudFrontからのみアクセス許可</span>
+  (静的ファイル)
+
+<span style="color:var(--text-dim)">セキュリティ3点セット:</span>
+  <span style="color:var(--security)">[ Shield ]</span> + <span style="color:var(--security)">[ WAF ]</span> + <span style="color:var(--network)">[ CloudFront ]</span></div>
+    <div class="pattern-notes">
+      <ul>
+        <li><strong>OAC</strong>（Origin Access Control）でS3を直接公開しない</li>
+        <li><strong>ACM</strong>でSSL証明書を無料管理・自動更新</li>
+        <li>Shield Standard（無料）が自動でDDoS保護</li>
+        <li>WAFでSQLi/XSS/IP制限をCloudFrontに適用</li>
+      </ul>
+    </div>
+    <div class="key-point"><strong>試験キーワード</strong>: 「S3を直接公開しない」「OAC」「グローバル配信」「セキュリティ」</div>
+  </div>
+</div>
+
+<!-- ═══ パターン5: ハイブリッド接続 ═══ -->
+<div class="pattern">
+  <div class="pattern-header" style="border-left:4px solid var(--network)">
+    <h2 style="color:var(--network)">5. ハイブリッド接続（オンプレ⇔AWS）</h2>
+    <div class="desc">Direct Connect + VPNバックアップの冗長構成</div>
+    <span class="freq freq-mid">頻出</span>
+  </div>
+  <div class="pattern-body">
+    <div class="arch-diagram" style="color:var(--text)">
+┌────────────────┐               ┌────────────────────────┐
+│  <span style="color:var(--text-dim)">オンプレミス</span>   │               │  <span style="color:var(--network)">AWS VPC</span>                │
+│                │               │                        │
+│  <span style="color:var(--text-dim)">[ App Server ]</span>│──<span style="color:var(--network)"> Direct Connect（専用線）</span>──│  <span style="color:var(--compute)">[ EC2 ]</span>             │
+│                │               │  <span style="color:var(--storage)">[ S3 ]</span>              │
+│  <span style="color:var(--text-dim)">[ File Server]</span>│──<span style="color:var(--security)"> VPN（バックアップ）</span>──────│  <span style="color:var(--db)">[ RDS ]</span>             │
+│                │               │                        │
+└────────────────┘               └────────────────────────┘
+
+<span style="color:var(--text-dim)">データ移行オプション:</span>
+  <span style="color:var(--storage)">[ Storage Gateway ]</span> = 常時ハイブリッド（File/Volume/Tape）
+  <span style="color:var(--storage)">[ DataSync ]</span>         = 一括転送/定期同期
+  <span style="color:var(--storage)">[ Snow Family ]</span>      = 大容量物理転送（10TB超）</div>
+    <div class="pattern-notes">
+      <ul>
+        <li><strong>Direct Connect</strong>: 安定帯域・低レイテンシー（数週間〜数ヶ月かかる）</li>
+        <li><strong>VPN</strong>をバックアップに（すぐ使える・低コスト）</li>
+        <li>常時ファイル共有→<strong>Storage Gateway</strong></li>
+        <li>一括移行→<strong>DataSync</strong>（or Snow Family）</li>
+      </ul>
+    </div>
+    <div class="key-point"><strong>試験キーワード</strong>: 「オンプレミス」「ハイブリッド」「冗長性」「移行」</div>
+  </div>
+</div>
+
+<!-- ═══ パターン6: DR構成 ═══ -->
+<div class="pattern">
+  <div class="pattern-header" style="border-left:4px solid var(--security)">
+    <h2 style="color:var(--security)">6. DR（災害復旧）戦略</h2>
+    <div class="desc">コスト vs 復旧時間のトレードオフ</div>
+    <span class="freq freq-high">超頻出</span>
+  </div>
+  <div class="pattern-body">
+    <div class="arch-diagram" style="color:var(--text)">
+<span style="color:var(--text-dim)">コスト低 ←─────────────────────────────────────→ コスト高</span>
+<span style="color:var(--text-dim)">RTO長  ←─────────────────────────────────────→ RTO短</span>
+
+<span style="color:var(--cost)">① バックアップ&リストア</span>
+   S3にバックアップ → 障害時にリストア（数時間）
+
+<span style="color:var(--compute)">② パイロットライト</span>
+   最小構成を常時稼働（DB等のコア）→ 障害時にスケールアウト（数十分）
+
+<span style="color:var(--db)">③ ウォームスタンバイ</span>
+   縮小版を常時稼働 → 障害時にフルスケール（数分）
+
+<span style="color:var(--security)">④ マルチサイト（アクティブ-アクティブ）</span>
+   両リージョンでフル稼働 → 即時切替（秒〜分）
+
+<span style="color:var(--text-dim)">共通: Route 53 フェイルオーバールーティング + ヘルスチェック</span></div>
+    <div class="pattern-notes">
+      <ul>
+        <li>RTO（目標復旧時間）とRPO（目標復旧時点）で戦略を選択</li>
+        <li><strong>Route 53フェイルオーバー</strong>は全戦略に共通</li>
+        <li>「最小コストでDR」→ <strong>バックアップ&リストア</strong> or <strong>パイロットライト</strong></li>
+        <li>「ダウンタイム最小」→ <strong>マルチサイト</strong></li>
+      </ul>
+    </div>
+    <div class="key-point"><strong>試験キーワード</strong>: 「DR」「RTO」「RPO」「フェイルオーバー」「最小コスト」<br>この4段階の順番と特徴は確実に覚える</div>
+  </div>
+</div>
+
+<!-- ═══ パターン7: VPC設計 ═══ -->
+<div class="pattern">
+  <div class="pattern-header" style="border-left:4px solid var(--network)">
+    <h2 style="color:var(--network)">7. 標準VPC設計（パブリック/プライベート）</h2>
+    <div class="desc">3層アーキテクチャのネットワーク構成</div>
+    <span class="freq freq-high">超頻出</span>
+  </div>
+  <div class="pattern-body">
+    <div class="arch-diagram" style="color:var(--text)">
+<span style="color:var(--text-dim)">Internet</span>
+  │
+  ▼
+<span style="color:var(--network)">[ Internet Gateway ]</span>
+  │
+  ▼
+┌──────── <span style="color:var(--network)">パブリックサブネット</span> ────────┐
+│  <span style="color:var(--network)">[ ALB ]</span>                          │
+│  <span style="color:var(--network)">[ NAT Gateway ]</span>                  │
+│  <span style="color:var(--compute)">[ Bastion Host ]</span> (オプション)     │
+└────────────────────────────────────┘
+  │
+  ▼ (NAT GW経由でアウトバウンドのみ)
+┌──────── <span style="color:var(--compute)">プライベートサブネット(App)</span> ──┐
+│  <span style="color:var(--compute)">[ EC2: App Server ]</span>             │
+│  <span style="color:var(--compute)">[ EC2: App Server ]</span>             │
+└────────────────────────────────────┘
+  │
+  ▼
+┌──────── <span style="color:var(--db)">プライベートサブネット(DB)</span> ───┐
+│  <span style="color:var(--db)">[ RDS Primary ]</span>                  │
+│  <span style="color:var(--db)">[ ElastiCache ]</span>                  │
+└────────────────────────────────────┘
+
+<span style="color:var(--security)">セキュリティ:</span>
+  NACL = ステートレス（in/out両方ルール必要）
+  SG   = ステートフル（戻りは自動許可）
+  VPCエンドポイント → S3/DynamoDBへプライベート接続</div>
+    <div class="pattern-notes">
+      <ul>
+        <li>ALBはパブリックサブネットに、AppとDBはプライベートに</li>
+        <li>プライベートサブネットのインターネットアクセス→<strong>NAT Gateway</strong></li>
+        <li>SSH不要なら<strong>Systems Manager Session Manager</strong>（ポート22不要）</li>
+        <li><strong>NACL</strong>: サブネットレベル、ステートレス / <strong>SG</strong>: インスタンスレベル、ステートフル</li>
+      </ul>
+    </div>
+    <div class="key-point"><strong>試験キーワード</strong>: 「パブリック/プライベート」「NAT Gateway」「NACL vs SG」「VPCエンドポイント」</div>
+  </div>
+</div>
+
+<!-- ═══ パターン8: ログ分析パイプライン ═══ -->
+<div class="pattern">
+  <div class="pattern-header" style="border-left:4px solid var(--analytics)">
+    <h2 style="color:var(--analytics)">8. ログ分析パイプライン</h2>
+    <div class="desc">リアルタイムログ収集→分析→可視化</div>
+    <span class="freq freq-mid">頻出</span>
+  </div>
+  <div class="pattern-body">
+    <div class="arch-diagram" style="color:var(--text)">
+<span style="color:var(--text-dim)">ログソース</span>
+  │
+  ├── <span style="color:var(--mgmt)">[ CloudWatch Logs ]</span>
+  ├── <span style="color:var(--mgmt)">[ CloudTrail ]</span>
+  ├── <span style="color:var(--network)">[ VPC Flow Logs ]</span>
+  │
+  ▼
+<span style="color:var(--integration)">[ Kinesis Data Firehose ]</span> ─── ニアリアルタイム配信
+  │
+  ├──→ <span style="color:var(--storage)">[ S3 ]</span> ─→ <span style="color:var(--analytics)">[ Athena ]</span> ─── アドホックSQL分析
+  │              └─→ <span style="color:var(--analytics)">[ Glue ]</span> ─→ <span style="color:var(--db)">[ Redshift ]</span> ─── 定常分析
+  │
+  └──→ <span style="color:var(--analytics)">[ OpenSearch ]</span> ─── リアルタイム検索・ダッシュボード
+                         │
+                         └─→ <span style="color:var(--analytics)">[ QuickSight ]</span> ─── BIダッシュボード</div>
+    <div class="pattern-notes">
+      <ul>
+        <li><strong>Firehose</strong>: S3/Redshift/OpenSearchに自動配信（管理不要）</li>
+        <li><strong>Athena</strong>: S3上のログをサーバーレスSQLで分析（VPC Flow Logs/CloudTrail定番）</li>
+        <li><strong>Glue</strong>: ETL + Data Catalog（Athenaと連携頻出）</li>
+        <li><strong>OpenSearch</strong>: リアルタイム全文検索・ログ分析</li>
+      </ul>
+    </div>
+    <div class="key-point"><strong>試験キーワード</strong>: 「ログ分析」「アドホッククエリ」「リアルタイム」「ダッシュボード」</div>
+  </div>
+</div>
+
+</div>
+
+<div style="text-align:center;margin-top:30px;padding:20px;color:var(--text-dim);font-size:0.8rem;border-top:1px solid var(--border)">
+  AWS SAA-C03 アーキテクチャパターン集 | 8パターン | 2026年3月作成
+</div>
+
+</body>
+</html>

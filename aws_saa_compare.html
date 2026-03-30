@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS SAA-C03 比較チートシート</title>
+<style>
+:root {
+  --bg: #0d1117; --surface: #161b22; --border: #30363d; --text: #e6edf3; --text-dim: #8b949e;
+  --compute: #FF9900; --storage: #3ECF8E; --db: #4A90D9; --network: #A371F7;
+  --security: #F85149; --mgmt: #39D2C0; --integration: #DB61A2; --analytics: #F0C000;
+  --accent: #58a6ff; --vs: #F85149; --arrow: #3ECF8E;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); padding:20px; }
+
+.header { text-align:center; margin-bottom:30px; }
+.header h1 { font-size:2rem; margin-bottom:8px; background:linear-gradient(135deg,#F85149,#FF9900,#A371F7); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.header .subtitle { color:var(--text-dim); font-size:0.95rem; }
+
+nav { display:flex; justify-content:center; gap:8px; margin-bottom:24px; flex-wrap:wrap; }
+nav a { color:var(--text-dim); background:var(--surface); border:1px solid var(--border); padding:6px 14px; border-radius:6px; text-decoration:none; font-size:0.85rem; transition:all .2s; }
+nav a:hover, nav a.active { color:var(--text); border-color:var(--compute); }
+
+.filter-bar { display:flex; justify-content:center; gap:8px; margin-bottom:20px; flex-wrap:wrap; }
+.filter-btn { background:var(--surface); border:1px solid var(--border); color:var(--text-dim); padding:5px 12px; border-radius:16px; cursor:pointer; font-size:0.8rem; transition:all .2s; }
+.filter-btn:hover, .filter-btn.active { color:var(--text); border-color:var(--accent); background:#1c2333; }
+
+.comparisons { display:grid; grid-template-columns:repeat(auto-fill,minmax(600px,1fr)); gap:16px; max-width:1400px; margin:0 auto; }
+
+.compare-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+.compare-title { padding:12px 16px; font-weight:700; font-size:1rem; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:8px; }
+.compare-title .vs-badge { color:var(--vs); font-weight:800; font-size:0.9rem; }
+
+.compare-context { padding:10px 16px; font-size:0.82rem; color:var(--text-dim); line-height:1.6; background:rgba(88,166,255,0.04); border-bottom:1px solid var(--border); }
+
+.compare-body { display:flex; min-height:120px; }
+.compare-side { flex:1; padding:14px 16px; }
+.compare-side:first-child { border-right:1px solid var(--border); }
+.compare-side h3 { font-size:0.9rem; margin-bottom:8px; }
+.compare-side .one-liner { font-size:0.78rem; color:var(--text-dim); margin-bottom:8px; font-style:italic; }
+.compare-side ul { list-style:none; font-size:0.8rem; color:var(--text-dim); line-height:1.7; }
+.compare-side ul li::before { content:''; display:inline-block; width:6px; height:6px; border-radius:50%; margin-right:8px; vertical-align:middle; }
+.compare-side.left ul li::before { background:var(--accent); }
+.compare-side.right ul li::before { background:var(--network); }
+.compare-side.mid ul li::before { background:var(--compute); }
+.compare-side ul li strong { color:var(--text); font-weight:600; }
+
+.trap { padding:10px 16px; background:rgba(248,81,73,0.06); border-top:1px solid var(--border); font-size:0.8rem; line-height:1.6; color:var(--text-dim); }
+.trap::before { content:'⚠ 試験の罠: '; color:var(--vs); font-weight:700; }
+
+.compare-three { display:flex; }
+.compare-three .compare-side { border-right:1px solid var(--border); }
+.compare-three .compare-side:last-child { border-right:none; }
+
+.decision { padding:10px 16px; background:rgba(62,207,142,0.06); border-top:1px solid var(--border); font-size:0.8rem; line-height:1.6; }
+.decision strong { color:var(--arrow); }
+.decision .arrow { color:var(--arrow); font-weight:700; }
+
+.tag { display:inline-block; padding:2px 8px; border-radius:4px; font-size:0.7rem; font-weight:600; margin-left:auto; }
+
+@media print {
+  :root { --bg:#fff; --surface:#fff; --border:#ddd; --text:#000; --text-dim:#555; }
+  body { padding:10px; }
+  .compare-card { break-inside:avoid; }
+  nav, .filter-bar { display:none; }
+}
+@media (max-width:700px) {
+  .comparisons { grid-template-columns:1fr; }
+  .compare-body, .compare-three { flex-direction:column; }
+  .compare-side:first-child { border-right:none; border-bottom:1px solid var(--border); }
+  .compare-three .compare-side { border-right:none; border-bottom:1px solid var(--border); }
+  .compare-three .compare-side:last-child { border-bottom:none; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>AWS SAA-C03 比較チートシート</h1>
+  <p class="subtitle">試験で最も問われる「A vs B どっち使う？」を完全網羅</p>
+</div>
+
+<nav>
+  <a href="aws_saa_map.html">全サービスマップ</a>
+  <a href="aws_saa_compare.html" class="active">比較チートシート</a>
+  <a href="aws_saa_flow.html">選択フローチャート</a>
+  <a href="aws_saa_scenarios.html">シナリオ集</a>
+  <a href="aws_saa_patterns.html">構成パターン</a>
+  <a href="aws_saa_drill.html">学習ドリル</a>
+</nav>
+
+<div class="filter-bar">
+  <button class="filter-btn active" onclick="filterCards('all')">すべて</button>
+  <button class="filter-btn" onclick="filterCards('compute')">コンピュート</button>
+  <button class="filter-btn" onclick="filterCards('storage')">ストレージ</button>
+  <button class="filter-btn" onclick="filterCards('db')">データベース</button>
+  <button class="filter-btn" onclick="filterCards('network')">ネットワーク</button>
+  <button class="filter-btn" onclick="filterCards('security')">セキュリティ</button>
+  <button class="filter-btn" onclick="filterCards('integration')">統合</button>
+  <button class="filter-btn" onclick="filterCards('mgmt')">監視</button>
+  <button class="filter-btn" onclick="filterCards('cost')">コスト</button>
+</div>
+
+<div class="comparisons">
+
+<!-- ═══ SQS vs SNS ═══ -->
+<div class="compare-card" data-cat="integration">
+  <div class="compare-title"><span class="vs-badge">VS</span> SQS vs SNS <span class="tag" style="background:rgba(219,97,162,0.2);color:var(--integration)">統合</span></div>
+  <div class="compare-context">「システム間を疎結合にしたい」と言われた時に、メッセージの流れが<strong>1対1か1対多か</strong>で決まる。この2つの組み合わせ（ファンアウト）パターンはSAA超頻出。</div>
+  <div class="compare-body">
+    <div class="compare-side left">
+      <h3 style="color:var(--accent)">SQS</h3>
+      <div class="one-liner">メッセージキュー — 送って、1つのコンシューマーが取りに来る</div>
+      <ul>
+        <li><strong>1対1</strong>の非同期メッセージング</li>
+        <li>コンシューマーが<strong>ポーリング</strong>で取得（プルモデル）</li>
+        <li>メッセージを<strong>最大14日間保持</strong></li>
+        <li>Standard: 順序なし/無制限/少なくとも1回配信</li>
+        <li>FIFO: 順序保証/正確に1回/300TPS</li>
+        <li><strong>DLQ</strong>: 処理失敗メッセージを隔離して後で分析</li>
+        <li>可視性タイムアウトで重複処理を防止</li>
+      </ul>
+    </div>
+    <div class="compare-side right">
+      <h3 style="color:var(--network)">SNS</h3>
+      <div class="one-liner">Pub/Sub — トピックに送ると、全サブスクライバーに同時配信</div>
+      <ul>
+        <li><strong>1対多</strong>のプッシュ型メッセージング</li>
+        <li>トピックにパブリッシュ→全サブスクライバーに<strong>即時プッシュ</strong></li>
+        <li>メッセージを<strong>保持しない</strong>（配信したら消える）</li>
+        <li>サブスクライバー: SQS/Lambda/HTTP/Email/SMS</li>
+        <li>メッセージフィルタリング: 属性で配信先を振り分け</li>
+        <li>FIFO トピック対応（FIFO SQSと連携）</li>
+      </ul>
+    </div>
+  </div>
+  <div class="decision">
+    <strong>1つのコンシューマーが処理</strong> <span class="arrow">→</span> SQS &nbsp;|&nbsp;
+    <strong>複数のシステムに同時配信</strong> <span class="arrow">→</span> SNS &nbsp;|&nbsp;
+    <strong>1イベント→複数の独立処理</strong> <span class="arrow">→</span> SNS+SQSファンアウト
+  </div>
+  <div class="trap">「注文イベントで在庫更新+メール通知+分析記録を同時実行」→SQSだけでは1対1なのでNG。<strong>SNS→複数SQS</strong>のファンアウトが正解。SQS単体で複数処理はできない。</div>
+</div>
+
+<!-- ═══ ALB vs NLB vs GWLB ═══ -->
+<div class="compare-card" data-cat="network">
+  <div class="compare-title"><span class="vs-badge">VS</span> ALB vs NLB vs GWLB <span class="tag" style="background:rgba(163,113,247,0.2);color:var(--network)">NW</span></div>
+  <div class="compare-context">「ロードバランサーを配置したい」で必ず出る比較。問題文のプロトコル（HTTP？TCP？）と要件（パスルーティング？静的IP？セキュリティアプライアンス？）で<strong>レイヤーを見極める</strong>のが鍵。</div>
+  <div class="compare-three">
+    <div class="compare-side left">
+      <h3 style="color:var(--accent)">ALB</h3>
+      <div class="one-liner">L7ロードバランサー — HTTPリクエストの中身を見てルーティング</div>
+      <ul>
+        <li><strong>レイヤー7</strong>（HTTP/HTTPS/gRPC）で動作</li>
+        <li><strong>パスベース</strong>・ホストベースルーティング対応</li>
+        <li><strong>WebSocket</strong>とHTTP/2をネイティブサポート</li>
+        <li>ターゲットグループ: EC2/ECS/Lambda/IP</li>
+        <li>スティッキーセッション（Cookie）対応</li>
+        <li>WAFとの統合でWebアプリ保護</li>
+      </ul>
+    </div>
+    <div class="compare-side mid">
+      <h3 style="color:var(--compute)">NLB</h3>
+      <div class="one-liner">L4ロードバランサー — パケットレベルで超高速に振り分け</div>
+      <ul>
+        <li><strong>レイヤー4</strong>（TCP/UDP/TLS）で動作</li>
+        <li><strong>超低レイテンシー</strong>（数百万リクエスト/秒）</li>
+        <li><strong>静的IP / Elastic IP</strong>をAZごとに割当可能</li>
+        <li>送信元IPアドレスを<strong>保持</strong>（クライアントIPが見える）</li>
+        <li>PrivateLink（VPCエンドポイントサービス）に必須</li>
+        <li>TLSターミネーション対応</li>
+      </ul>
+    </div>
+    <div class="compare-side right">
+      <h3 style="color:var(--network)">GWLB</h3>
+      <div class="one-liner">L3ゲートウェイ — トラフィックをセキュリティ機器に透過的に転送</div>
+      <ul>
+        <li><strong>レイヤー3</strong>（IPパケット）で動作</li>
+        <li>ファイアウォール/IDS/IPS等の<strong>仮想アプライアンス</strong>をスケール</li>
+        <li><strong>GENEVEプロトコル</strong>（ポート6081）でカプセル化</li>
+        <li>トラフィックの透過的インスペクション</li>
+        <li>Gateway Load Balancer Endpointで別VPCから利用</li>
+      </ul>
+    </div>
+  </div>
+  <div class="decision">
+    <strong>HTTP/パスルーティング/WAF</strong> <span class="arrow">→</span> ALB &nbsp;|&nbsp;
+    <strong>超低レイテンシー/静的IP/PrivateLink</strong> <span class="arrow">→</span> NLB &nbsp;|&nbsp;
+    <strong>セキュリティアプライアンス透過検査</strong> <span class="arrow">→</span> GWLB
+  </div>
+  <div class="trap">「固定IPが必要」「PrivateLinkで公開したい」→ALBではなく<strong>NLB</strong>。ALBは動的IPなので固定IPが欲しければNLBを前段に置くか、NLB単体を使う。GWLBはアプライアンス以外では出ない。</div>
+</div>
+
+<!-- ═══ Aurora vs RDS ═══ -->
+<div class="compare-card" data-cat="db">
+  <div class="compare-title"><span class="vs-badge">VS</span> Aurora vs RDS <span class="tag" style="background:rgba(74,144,217,0.2);color:var(--db)">DB</span></div>
+  <div class="compare-context">どちらもマネージドRDBだが、<strong>可用性・スケーラビリティ・コスト</strong>の要件で使い分ける。「MySQL/PostgreSQLで高可用性」と言われたらAurora、「Oracle/SQL Serverが必要」ならRDS一択。</div>
+  <div class="compare-body">
+    <div class="compare-side left">
+      <h3 style="color:var(--accent)">Aurora</h3>
+      <div class="one-liner">AWS独自エンジン — MySQL/PostgreSQL互換で圧倒的な可用性</div>
+      <ul>
+        <li><strong>MySQL5倍/PostgreSQL3倍</strong>のスループット</li>
+        <li><strong>3AZ・6コピー</strong>自動レプリケーション（4/6書込OK）</li>
+        <li>ストレージ<strong>最大128TB</strong>自動拡張（10GB単位）</li>
+        <li>最大<strong>15リードレプリカ</strong>（レプリカラグ10-20ms）</li>
+        <li><strong>Aurora Serverless v2</strong>: ACU単位で自動スケール</li>
+        <li>Aurora Global Database: クロスリージョン1秒以内レプリカ</li>
+        <li>フェイルオーバー<strong>30秒以内</strong></li>
+      </ul>
+    </div>
+    <div class="compare-side right">
+      <h3 style="color:var(--network)">RDS</h3>
+      <div class="one-liner">標準RDB管理サービス — 6エンジン対応の万能型</div>
+      <ul>
+        <li>MySQL/PostgreSQL/MariaDB/<strong>Oracle/SQL Server</strong>/DB2</li>
+        <li><strong>Multi-AZ</strong>: 同期スタンバイ1台（フェイルオーバー60-120秒）</li>
+        <li>Multi-AZ Cluster: 書込1台+読取2台（PostgreSQL/MySQL）</li>
+        <li>ストレージ最大<strong>64TB</strong>（gp3/io1/io2）</li>
+        <li>最大<strong>5リードレプリカ</strong></li>
+        <li>自動バックアップ（最大35日）+ 手動スナップショット</li>
+        <li>小〜中規模なら<strong>Auroraよりコスト安</strong></li>
+      </ul>
+    </div>
+  </div>
+  <div class="decision">
+    <strong>MySQL/PG+高可用性+高性能</strong> <span class="arrow">→</span> Aurora &nbsp;|&nbsp;
+    <strong>Oracle/SQL Server必須</strong> <span class="arrow">→</span> RDS &nbsp;|&nbsp;
+    <strong>不規則ワークロード+コスト最適化</strong> <span class="arrow">→</span> Aurora Serverless v2
+  </div>
+  <div class="trap">「Auroraは全DBエンジンに対応」は嘘。MySQL/PostgreSQL互換のみ。Oracle/SQL Serverが問題文に出たら<strong>RDS一択</strong>。また「リードレプリカ5台以上」が要件ならRDS(5台)ではなくAurora(15台)。</div>
+</div>
+
+<!-- ═══ DynamoDB vs RDS/Aurora ═══ -->
+<div class="compare-card" data-cat="db">
+  <div class="compare-title"><span class="vs-badge">VS</span> DynamoDB vs RDS/Aurora <span class="tag" style="background:rgba(74,144,217,0.2);color:var(--db)">DB</span></div>
+  <div class="compare-context">データベース選択の最も基本的な分岐点。<strong>データの関係性（JOIN）が必要か、スケールと速度が優先か</strong>で決まる。SAA頻出の「どのDBを選ぶ？」問題の入口。</div>
+  <div class="compare-body">
+    <div class="compare-side left">
+      <h3 style="color:var(--accent)">DynamoDB</h3>
+      <div class="one-liner">フルマネージドNoSQL — キーで引いて1桁ミリ秒で返す</div>
+      <ul>
+        <li><strong>キーバリュー+ドキュメント</strong>型NoSQL</li>
+        <li><strong>1桁ミリ秒</strong>のレイテンシー（DAXで<strong>マイクロ秒</strong>）</li>
+        <li>テーブル容量<strong>無制限</strong>自動スケール</li>
+        <li><strong>オンデマンド</strong> or プロビジョニング容量モード</li>
+        <li>DynamoDB Streams: 変更をリアルタイムキャプチャ</li>
+        <li>グローバルテーブル: マルチリージョン Active-Active</li>
+        <li>TTL: 期限切れデータの自動削除</li>
+      </ul>
+    </div>
+    <div class="compare-side right">
+      <h3 style="color:var(--network)">RDS/Aurora</h3>
+      <div class="one-liner">リレーショナルDB — SQLでJOINして複雑なクエリを実行</div>
+      <ul>
+        <li><strong>SQL</strong>ベースのリレーショナルモデル</li>
+        <li><strong>ACID</strong>トランザクション保証</li>
+        <li>複雑な<strong>JOIN/集約/サブクエリ</strong>に対応</li>
+        <li>外部キー制約によるデータ整合性</li>
+        <li>スキーマによる<strong>厳密なデータ構造</strong></li>
+        <li>既存SQLアプリケーションの移行先として最適</li>
+      </ul>
+    </div>
+  </div>
+  <div class="decision">
+    <strong>複雑なクエリ/JOIN/ACID</strong> <span class="arrow">→</span> RDS/Aurora &nbsp;|&nbsp;
+    <strong>シンプルkey-value+無限スケール+低レイテンシー</strong> <span class="arrow">→</span> DynamoDB &nbsp;|&nbsp;
+    <strong>セッション管理/ゲームスコア</strong> <span class="arrow">→</span> DynamoDB
+  </div>
+  <div class="trap">「DynamoDBでJOIN」はできない。問題文に「複雑なリレーション」「既存のSQLクエリをそのまま使いたい」があればRDS/Aurora。逆に「スキーマが頻繁に変わる」「無限にスケールしたい」はDynamoDB。</div>
+</div>
+
+<!-- ═══ Redis vs Memcached ═══ -->
+<div class="compare-card" data-cat="db">
+  <div class="compare-title"><span class="vs-badge">VS</span> ElastiCache: Redis vs Memcached <span class="tag" style="background:rgba(74,144,217,0.2);color:var(--db)">DB</span></div>
+  <div class="compare-context">キャッシュ層を追加する時の選択。<strong>機能の豊富さ（Redis）vs シンプルさ（Memcached）</strong>で分かれるが、試験では9割方Redisが正解。Memcachedが正解になるケースを覚える方が効率的。</div>
+  <div class="compare-body">
+    <div class="compare-side left">
+      <h3 style="color:var(--accent)">Redis</h3>
+      <div class="one-liner">多機能キャッシュ — データ構造+永続化+レプリケーション全部入り</div>
+      <ul>
+        <li><strong>Multi-AZ</strong>自動フェイルオーバー対応</li>
+        <li><strong>レプリケーション</strong>（最大5リードレプリカ）</li>
+        <li>データの<strong>永続化</strong>（AOF/RDB）</li>
+        <li><strong>ソート済みセット</strong>: リアルタイムランキングに最適</li>
+        <li>Pub/Sub メッセージング機能</li>
+        <li>Luaスクリプト/トランザクション対応</li>
+        <li>バックアップ・リストア対応</li>
+      </ul>
+    </div>
+    <div class="compare-side right">
+      <h3 style="color:var(--network)">Memcached</h3>
+      <div class="one-liner">シンプルキャッシュ — マルチスレッドで純粋なキャッシュ性能を追求</div>
+      <ul>
+        <li><strong>マルチスレッド</strong>アーキテクチャ（マルチコア活用）</li>
+        <li>シンプルなキーバリューのみ</li>
+        <li><strong>スケールアウト</strong>が容易（ノード追加でシャーディング）</li>
+        <li><strong>永続化なし</strong>（純粋なキャッシュ用途）</li>
+        <li>Multi-AZ非対応、レプリケーションなし</li>
+        <li>バックアップ・リストア非対応</li>
+      </ul>
+    </div>
+  </div>
+  <div class="decision">
+    <strong>高可用性/永続化/複雑なデータ型</strong> <span class="arrow">→</span> Redis &nbsp;|&nbsp;
+    <strong>リーダーボード/ランキング</strong> <span class="arrow">→</span> Redis &nbsp;|&nbsp;
+    <strong>純粋にシンプルなキャッシュ+マルチスレッド</strong> <span class="arrow">→</span> Memcached
+  </div>
+  <div class="trap">「ランキング機能」「リーダーボード」が出たら<strong>Redisのソート済みセット</strong>一択。Memcachedにはデータ構造がない。また「キャッシュの永続化」「フェイルオーバー」が要件ならMemcachedは除外。</div>
+</div>
+
+<!-- ═══ S3ストレージクラス ═══ -->
+<div class="compare-card" data-cat="storage">
+  <div class="compare-title"><span class="vs-badge">比較</span> S3 ストレージクラスの使い分け <span class="tag" style="background:rgba(62,207,142,0.2);color:var(--storage)">Storage</span></div>
+  <div class="compare-context"><strong>アクセス頻度と取り出し時間</strong>がクラス選択の決め手。ライフサイクルポリシーで自動移行する設計パターンが頻出。「最小コストで保存」系の問題は必ずこの比較に帰着する。</div>
+  <div class="compare-body" style="flex-direction:column;padding:14px 16px;">
+    <table style="width:100%;font-size:0.8rem;border-collapse:collapse;">
+      <tr style="border-bottom:1px solid var(--border);">
+        <th style="text-align:left;padding:6px 8px;color:var(--storage)">クラス</th>
+        <th style="text-align:left;padding:6px 8px;color:var(--text-dim)">アクセス頻度</th>
+        <th style="text-align:left;padding:6px 8px;color:var(--text-dim)">取得時間</th>
+        <th style="text-align:left;padding:6px 8px;color:var(--text-dim)">最低保存期間</th>
+        <th style="text-align:left;padding:6px 8px;color:var(--text-dim)">AZ</th>
+      </tr>
+      <tr style="border-bottom:1px solid var(--border);"><td style="padding:6px 8px;font-weight:600;">Standard</td><td style="padding:6px 8px;color:var(--text-dim)">頻繁</td><td style="padding:6px 8px;color:var(--text-dim)">即時</td><td style="padding:6px 8px;color:var(--text-dim)">なし</td><td style="padding:6px 8px;color:var(--text-dim)">3AZ+</td></tr>
+      <tr style="border-bottom:1px solid var(--border);"><td style="padding:6px 8px;font-weight:600;">Standard-IA</td><td style="padding:6px 8px;color:var(--text-dim)">低頻度</td><td style="padding:6px 8px;color:var(--text-dim)">即時</td><td style="padding:6px 8px;color:var(--text-dim)">30日</td><td style="padding:6px 8px;color:var(--text-dim)">3AZ+</td></tr>
+      <tr style="border-bottom:1px solid var(--border);"><td style="padding:6px 8px;font-weight:600;">One Zone-IA</td><td style="padding:6px 8px;color:var(--text-dim)">低頻度・再作成可能</td><td style="padding:6px 8px;color:var(--text-dim)">即時</td><td style="padding:6px 8px;color:var(--text-dim)">30日</td><td style="padding:6px 8px;color:var(--text-dim)">1AZ</td></tr>
+      <tr style="border-bottom:1px solid var(--border);"><td style="padding:6px 8px;font-weight:600;">Glacier Instant</td><td style="padding:6px 8px;color:var(--text-dim)">四半期1回</td><td style="padding:6px 8px;color:var(--text-dim)">ミリ秒</td><td style="padding:6px 8px;color:var(--text-dim)">90日</td><td style="padding:6px 8px;color:var(--text-dim)">3AZ+</td></tr>
+      <tr style="border-bottom:1px solid var(--border);"><td style="padding:6px 8px;font-weight:600;">Glacier Flexible</td><td style="padding:6px 8px;color:var(--text-dim)">年1-2回</td><td style="padding:6px 8px;color:var(--text-dim)">分〜12時間</td><td style="padding:6px 8px;color:var(--text-dim)">90日</td><td style="padding:6px 8px;color:var(--text-dim)">3AZ+</td></tr>
+      <tr style="border-bottom:1px solid var(--border);"><td style="padding:6px 8px;font-weight:600;">Deep Archive</td><td style="padding:6px 8px;color:var(--text-dim)">年1回以下</td><td style="padding:6px 8px;color:var(--text-dim)">12〜48時間</td><td style="padding:6px 8px;color:var(--text-dim)">180日</td><td style="padding:6px 8px;color:var(--text-dim)">3AZ+</td></tr>
+      <tr><td style="padding:6px 8px;font-weight:600;">Intelligent-Tiering</td><td style="padding:6px 8px;color:var(--text-dim)">パターン不明</td><td style="padding:6px 8px;color:var(--text-dim)">自動最適化</td><td style="padding:6px 8px;color:var(--text-dim)">なし</td><td style="padding:6px 8px;color:var(--text-dim)">3AZ+</td></tr>
+    </table>
+  </div>
+  <div class="decision">
+    <strong>最小コスト長期保存（取出し遅くてOK）</strong> <span class="arrow">→</span> Deep Archive &nbsp;|&nbsp;
+    <strong>アクセス頻度不明</strong> <span class="arrow">→</span> Intelligent-Tiering &nbsp;|&nbsp;
+    <strong>低頻度だが即座に取得</strong> <span class="arrow">→</span> Standard-IA / Glacier Instant
+  </div>
+  <div class="trap">「アーカイブ+すぐ取り出したい」→Deep ArchiveではなくGlacier Instant Retrieval。One Zone-IAは<strong>再作成可能なデータのみ</strong>（サムネイル等）。重要データをOne Zoneに置く選択肢は罠。</div>
+</div>
+
+<!-- ═══ EBS vs EFS vs S3 ═══ -->
+<div class="compare-card" data-cat="storage">
+  <div class="compare-title"><span class="vs-badge">VS</span> EBS vs EFS vs S3 <span class="tag" style="background:rgba(62,207,142,0.2);color:var(--storage)">Storage</span></div>
+  <div class="compare-context">AWSストレージの3本柱。<strong>ブロック vs ファイル vs オブジェクト</strong>の違いと、「誰がどうアクセスするか」で決まる。EC2ディスク/共有ファイル/静的コンテンツの使い分けが鍵。</div>
+  <div class="compare-three">
+    <div class="compare-side left">
+      <h3 style="color:var(--accent)">EBS</h3>
+      <div class="one-liner">ブロックストレージ — EC2の仮想ディスク</div>
+      <ul>
+        <li><strong>ブロック</strong>レベルストレージ</li>
+        <li><strong>1つのEC2</strong>にアタッチ（io1/io2はマルチアタッチ可）</li>
+        <li><strong>単一AZ</strong>内でレプリケート</li>
+        <li>gp3/gp2/io1/io2/st1/sc1の<strong>6タイプ</strong></li>
+        <li>OS起動ディスク/データベースに利用</li>
+        <li>スナップショットでバックアップ（S3に保存）</li>
+        <li>暗号化はワンクリック（KMS連携）</li>
+      </ul>
+    </div>
+    <div class="compare-side mid">
+      <h3 style="color:var(--compute)">EFS</h3>
+      <div class="one-liner">ファイルシステム — 複数EC2からNFSマウント</div>
+      <ul>
+        <li><strong>NFS v4</strong>プロトコル（POSIXファイルシステム）</li>
+        <li><strong>複数EC2/コンテナ</strong>から同時マウント</li>
+        <li><strong>マルチAZ</strong>対応（リージョンをまたぐ）</li>
+        <li><strong>Linux専用</strong>（Windowsは非対応→FSx）</li>
+        <li>自動スケール（ペタバイト級まで）</li>
+        <li>ライフサイクル管理でIA移行可能</li>
+      </ul>
+    </div>
+    <div class="compare-side right">
+      <h3 style="color:var(--network)">S3</h3>
+      <div class="one-liner">オブジェクトストレージ — HTTPでどこからでもアクセス</div>
+      <ul>
+        <li><strong>オブジェクト</strong>（キー/バリュー）ストレージ</li>
+        <li>容量<strong>無制限</strong>（1オブジェクト最大5TB）</li>
+        <li><strong>HTTP/HTTPS</strong>でアクセス（REST API）</li>
+        <li>静的Webホスティング対応</li>
+        <li>バージョニング/ライフサイクル/レプリケーション</li>
+        <li>他サービスとの連携が最も広い</li>
+      </ul>
+    </div>
+  </div>
+  <div class="decision">
+    <strong>EC2のOSディスク/DB</strong> <span class="arrow">→</span> EBS &nbsp;|&nbsp;
+    <strong>複数EC2でファイル共有</strong> <span class="arrow">→</span> EFS &nbsp;|&nbsp;
+    <strong>静的コンテンツ/バックアップ/データレイク</strong> <span class="arrow">→</span> S3
+  </div>
+  <div class="trap">「Windowsインスタンスで共有ストレージ」→EFSではなく<strong>Amazon FSx for Windows</strong>。EFSはLinux（NFS）のみ。また「EBSを複数EC2で共有」は基本不可（io1/io2マルチアタッチは同一AZ限定の特殊用途）。</div>
+</div>
+
+<!-- ═══ Direct Connect vs VPN ═══ -->
+<div class="compare-card" data-cat="network">
+  <div class="compare-title"><span class="vs-badge">VS</span> Direct Connect vs VPN <span class="tag" style="background:rgba(163,113,247,0.2);color:var(--network)">NW</span></div>
+  <div class="compare-context">オンプレミス接続の2択。<strong>「安定帯域+低レイテンシー」か「すぐ使える+安い」</strong>かで決まる。DX開通までの間VPNを使うバックアップパターンも頻出。</div>
+  <div class="compare-body">
+    <div class="compare-side left">
+      <h3 style="color:var(--accent)">Direct Connect (DX)</h3>
+      <div class="one-liner">専用線 — オンプレとAWSをプライベートに直結</div>
+      <ul>
+        <li><strong>専用物理回線</strong>（インターネットを経由しない）</li>
+        <li><strong>一貫した帯域</strong>（1Gbps / 10Gbps / 100Gbps）</li>
+        <li><strong>低レイテンシー</strong>で安定した通信品質</li>
+        <li>セットアップに<strong>数週間〜数ヶ月</strong>必要</li>
+        <li>デフォルトでは<strong>暗号化なし</strong>（必要ならVPNを重ねる）</li>
+        <li>DX Gateway: 複数リージョンのVPCに接続可能</li>
+        <li>LAG（Link Aggregation Group）で帯域束ね</li>
+      </ul>
+    </div>
+    <div class="compare-side right">
+      <h3 style="color:var(--network)">Site-to-Site VPN</h3>
+      <div class="one-liner">暗号化トンネル — インターネット経由ですぐ繋がる</div>
+      <ul>
+        <li><strong>インターネット経由</strong>のIPSecトンネル</li>
+        <li><strong>暗号化</strong>された通信（デフォルトで暗号化）</li>
+        <li>セットアップ<strong>数分〜数時間</strong></li>
+        <li>帯域は<strong>インターネット品質に依存</strong>（不安定）</li>
+        <li>VPN接続あたり<strong>最大1.25Gbps</strong></li>
+        <li>コスト: DXより大幅に安い</li>
+        <li>冗長化: 2つのトンネルが自動作成</li>
+      </ul>
+    </div>
+  </div>
+  <div class="decision">
+    <strong>安定+高帯域+低レイテンシー</strong> <span class="arrow">→</span> Direct Connect &nbsp;|&nbsp;
+    <strong>すぐ+安く+暗号化</strong> <span class="arrow">→</span> VPN &nbsp;|&nbsp;
+    <strong>DX開通までの暫定+冗長性</strong> <span class="arrow">→</span> DX + VPNバックアップ
+  </div>
+  <div class="trap">「DXはデフォルトで暗号化されている」は<strong>嘘</strong>。DX上で暗号化したければ<strong>DX + VPN</strong>の組み合わせが必要。また「すぐにオンプレ接続が必要」→DXは数ヶ月かかるので<strong>VPNが正解</strong>。</div>
+</div>
+
+<!-- ═══ CloudWatch vs CloudTrail vs Config ═══ -->
+<div class="compare-card" data-cat="mgmt">
+  <div class="compare-title"><span class="vs-badge">VS</span> CloudWatch vs CloudTrail vs Config <span class="tag" style="background:rgba(57,210,192,0.2);color:var(--mgmt)">監視</span></div>
+  <div class="compare-context">AWS監視三兄弟。それぞれ<strong>「何を見ているか」</strong>がまったく違う。パフォーマンス？操作ログ？設定変更？問題文のキーワードで一発判定できる。</div>
+  <div class="compare-three">
+    <div class="compare-side left">
+      <h3 style="color:var(--accent)">CloudWatch</h3>
+      <div class="one-liner">パフォーマンス監視 — メトリクス・ログ・アラーム</div>
+      <ul>
+        <li><strong>メトリクス</strong>: CPU/メモリ/ディスク/ネットワーク監視</li>
+        <li><strong>アラーム</strong>: 閾値超えでSNS通知/Auto Scaling</li>
+        <li><strong>Logs</strong>: ログ収集・検索・分析</li>
+        <li>カスタムメトリクス（アプリ独自値）</li>
+        <li>ダッシュボードでグラフ可視化</li>
+        <li>Events/EventBridge: イベント駆動自動化</li>
+      </ul>
+    </div>
+    <div class="compare-side mid">
+      <h3 style="color:var(--compute)">CloudTrail</h3>
+      <div class="one-liner">API操作記録 — 誰が・いつ・何をしたかの監査証跡</div>
+      <ul>
+        <li><strong>API呼び出し</strong>の完全な記録（監査証跡）</li>
+        <li><strong>誰が</strong>（IAMユーザー/ロール）操作したか</li>
+        <li>管理イベント/データイベント/Insightsイベント</li>
+        <li>デフォルト<strong>90日</strong>保持（証跡作成でS3に永続化）</li>
+        <li>セキュリティ分析・コンプライアンス監査に必須</li>
+        <li>組織全体の証跡で一元管理可能</li>
+      </ul>
+    </div>
+    <div class="compare-side right">
+      <h3 style="color:var(--network)">Config</h3>
+      <div class="one-liner">設定変更追跡 — リソースが基準に準拠しているか評価</div>
+      <ul>
+        <li>リソースの<strong>設定変更履歴</strong>を記録</li>
+        <li><strong>コンプライアンスルール</strong>で自動評価</li>
+        <li>「SG でポート22が開いている」等を検出</li>
+        <li>修復アクション（SSM Automation連携）</li>
+        <li>リソース間の<strong>関係性マッピング</strong></li>
+        <li>マルチアカウント集約（Aggregator）</li>
+      </ul>
+    </div>
+  </div>
+  <div class="decision">
+    <strong>「CPUが高い/アラーム」</strong> <span class="arrow">→</span> CloudWatch &nbsp;|&nbsp;
+    <strong>「誰が削除した？/監査」</strong> <span class="arrow">→</span> CloudTrail &nbsp;|&nbsp;
+    <strong>「設定は基準準拠？/コンプライアンス」</strong> <span class="arrow">→</span> Config
+  </div>
+  <div class="trap">「SGの変更を検知して通知」→Config Rules（設定変更の評価）。「SGを変更した人を特定」→CloudTrail（API操作の記録）。目的が<strong>「検知」か「犯人特定」か</strong>で使い分け。CloudWatchはリソースのパフォーマンスだけ。</div>
+</div>
+
+<!-- ═══ GuardDuty vs Inspector vs Macie ═══ -->
+<div class="compare-card" data-cat="security">
+  <div class="compare-title"><span class="vs-badge">VS</span> GuardDuty vs Inspector vs Macie <span class="tag" style="background:rgba(248,81,73,0.2);color:var(--security)">Security</span></div>
+  <div class="compare-context">セキュリティ検出サービス三兄弟。<strong>外からの攻撃（GuardDuty）、中の弱点（Inspector）、データの機密性（Macie）</strong>と守る対象が全然違う。問題文の「何を守りたいか」で一発。</div>
+  <div class="compare-three">
+    <div class="compare-side left">
+      <h3 style="color:var(--accent)">GuardDuty</h3>
+      <div class="one-liner">脅威検出 — 外部攻撃・不審な動きをAIで発見</div>
+      <ul>
+        <li><strong>脅威インテリジェンス</strong>ベースの検出</li>
+        <li>VPCフローログ/CloudTrail/DNS<strong>自動分析</strong></li>
+        <li>不正アクセス・暗号通貨マイニング検出</li>
+        <li>マルウェア検出（EBS スキャン）</li>
+        <li>有効化するだけ（<strong>エージェント不要</strong>）</li>
+        <li>EventBridgeで自動修復連携</li>
+      </ul>
+    </div>
+    <div class="compare-side mid">
+      <h3 style="color:var(--compute)">Inspector</h3>
+      <div class="one-liner">脆弱性スキャン — EC2/コンテナ/Lambdaの弱点を発見</div>
+      <ul>
+        <li>ソフトウェアの<strong>CVE脆弱性</strong>を自動スキャン</li>
+        <li>対象: <strong>EC2/ECRコンテナ/Lambda</strong></li>
+        <li>ネットワーク到達可能性のチェック</li>
+        <li>SSM Agentと連携（EC2の場合）</li>
+        <li>重要度スコアで<strong>優先順位付け</strong></li>
+        <li>Security Hubに結果を集約</li>
+      </ul>
+    </div>
+    <div class="compare-side right">
+      <h3 style="color:var(--network)">Macie</h3>
+      <div class="one-liner">機密データ発見 — S3の中のPII/機密情報をAIで検出</div>
+      <ul>
+        <li><strong>S3バケット</strong>特化の機密データ検出</li>
+        <li><strong>PII</strong>（個人情報）を機械学習で発見</li>
+        <li>クレジットカード番号/SSN/メールアドレス等</li>
+        <li>データの<strong>自動分類とインベントリ</strong></li>
+        <li>バケットの公開設定・暗号化状態も評価</li>
+        <li>コンプライアンス対応（GDPR/HIPAA等）</li>
+      </ul>
+    </div>
+  </div>
+  <div class="decision">
+    <strong>外部攻撃/不審なアクティビティ</strong> <span class="arrow">→</span> GuardDuty &nbsp;|&nbsp;
+    <strong>EC2/コンテナの脆弱性</strong> <span class="arrow">→</span> Inspector &nbsp;|&nbsp;
+    <strong>S3の機密データ発見</strong> <span class="arrow">→</span> Macie
+  </div>
+  <div class="trap">「S3の不正アクセスを検知」→Macieではなく<strong>GuardDuty</strong>（S3保護機能あり）。Macieは「中身に個人情報があるか」の検出。「EC2のパッチ未適用を検出」→GuardDutyではなく<strong>Inspector</strong>。</div>
+</div>
+
+<!-- ═══ Secrets Manager vs Parameter Store ═══ -->
+<div class="compare-card" data-cat="security">
+  <div class="compare-title"><span class="vs-badge">VS</span> Secrets Manager vs Parameter Store <span class="tag" style="background:rgba(248,81,73,0.2);color:var(--security)">Security</span></div>
+  <div class="compare-context">機密情報の管理方法。<strong>「自動ローテーション」が必要か</strong>が最大の判断基準。DBのパスワードを定期的に変えたいならSecrets Manager、設定値を安く管理したいならParameter Store。</div>
+  <div class="compare-body">
+    <div class="compare-side left">
+      <h3 style="color:var(--accent)">Secrets Manager</h3>
+      <div class="one-liner">シークレット管理 — パスワードの自動ローテーションが得意</div>
+      <ul>
+        <li><strong>自動ローテーション</strong>（Lambda関数で定期変更）</li>
+        <li><strong>RDS/Aurora/Redshift/DocumentDB</strong>とネイティブ統合</li>
+        <li>シークレットごとに<strong>$0.40/月</strong></li>
+        <li>API呼び出し: $0.05/10,000回</li>
+        <li>クロスアカウント共有対応</li>
+        <li>CloudTrailで<strong>アクセス監査</strong></li>
+        <li>自動的に<strong>暗号化</strong>（KMS連携）</li>
+      </ul>
+    </div>
+    <div class="compare-side right">
+      <h3 style="color:var(--network)">Systems Manager Parameter Store</h3>
+      <div class="one-liner">パラメータ管理 — 設定値もシークレットも階層的に管理</div>
+      <ul>
+        <li><strong>階層構造</strong>（/app/prod/db_url のようなパス）</li>
+        <li>String / StringList / <strong>SecureString</strong>（KMS暗号化）</li>
+        <li>Standard: <strong>無料</strong>（10,000パラメータまで）</li>
+        <li>Advanced: 有料（100,000パラメータ、ポリシー対応）</li>
+        <li>自動ローテーションは<strong>自前実装</strong>が必要</li>
+        <li>CloudFormation/Lambdaとの連携が容易</li>
+        <li>バージョン管理・変更通知対応</li>
+      </ul>
+    </div>
+  </div>
+  <div class="decision">
+    <strong>DBパスワード自動ローテーション</strong> <span class="arrow">→</span> Secrets Manager &nbsp;|&nbsp;
+    <strong>設定値/環境変数の管理</strong> <span class="arrow">→</span> Parameter Store &nbsp;|&nbsp;
+    <strong>コスト最小で暗号化保存</strong> <span class="arrow">→</span> Parameter Store (SecureString)
+  </div>
+  <div class="trap">「パスワードの定期的な自動ローテーション」が問題文にあれば<strong>Secrets Manager一択</strong>。Parameter StoreのSecureStringでも暗号化はできるが、ローテーションの仕組みは自分で作る必要がある。コストだけならParameter Store。</div>
+</div>
+
+<!-- ═══ Cognito User Pool vs Identity Pool ═══ -->
+<div class="compare-card" data-cat="security">
+  <div class="compare-title"><span class="vs-badge">VS</span> Cognito User Pool vs Identity Pool <span class="tag" style="background:rgba(248,81,73,0.2);color:var(--security)">Security</span></div>
+  <div class="compare-context"><strong>認証（あなたは誰？）と認可（何ができる？）</strong>は別物。User Poolで本人確認し、Identity Poolで「このユーザーはS3のこのバケットにアクセスできる」を実現する。2つの組み合わせパターンが超頻出。</div>
+  <div class="compare-body">
+    <div class="compare-side left">
+      <h3 style="color:var(--accent)">User Pool</h3>
+      <div class="one-liner">認証 (Authentication) — ユーザー登録・ログイン・トークン発行</div>
+      <ul>
+        <li><strong>ユーザーディレクトリ</strong>（登録/ログイン管理）</li>
+        <li><strong>MFA</strong>対応（SMS/TOTP）</li>
+        <li>ソーシャルログイン（Google/Facebook/Apple）</li>
+        <li>SAML/OIDC連携（企業IdP）</li>
+        <li><strong>JWT トークン</strong>（ID/Access/Refresh）発行</li>
+        <li>カスタムUIまたはHosted UI</li>
+        <li>Lambda トリガーでフローカスタマイズ</li>
+      </ul>
+    </div>
+    <div class="compare-side right">
+      <h3 style="color:var(--network)">Identity Pool (Federated Identities)</h3>
+      <div class="one-liner">認可 (Authorization) — 一時的なAWS認証情報を付与</div>
+      <ul>
+        <li><strong>一時的AWS認証情報</strong>（STS）の発行</li>
+        <li>S3/DynamoDB等のAWSリソースへ<strong>直接アクセス</strong></li>
+        <li>User Pool/Google/Facebook/SAML等から<strong>フェデレーション</strong></li>
+        <li><strong>認証済み/未認証</strong>ユーザーに別のIAMロール</li>
+        <li>きめ細かいアクセス制御（ユーザーIDベース）</li>
+        <li>モバイル/SPAからAWSリソースを直接操作</li>
+      </ul>
+    </div>
+  </div>
+  <div class="decision">
+    <strong>典型パターン</strong>: User Poolでログイン <span class="arrow">→</span> JWTトークン取得 <span class="arrow">→</span> Identity Poolで一時AWS認証情報 <span class="arrow">→</span> S3/DynamoDB直接アクセス
+  </div>
+  <div class="trap">「ログイン機能が欲しい」→User Pool。「ログイン後にS3にファイルアップロードしたい」→User Pool<strong>＋</strong>Identity Pool。Identity Pool単体では「誰か」を管理できない。<strong>2つセットで使う</strong>パターンを覚える。</div>
+</div>
+
+<!-- ═══ CloudFront vs Global Accelerator ═══ -->
+<div class="compare-card" data-cat="network">
+  <div class="compare-title"><span class="vs-badge">VS</span> CloudFront vs Global Accelerator <span class="tag" style="background:rgba(163,113,247,0.2);color:var(--network)">NW</span></div>
+  <div class="compare-context">どちらもAWSエッジロケーションを使って高速化するが、<strong>キャッシュするか（CloudFront）、最適経路で届けるか（GA）</strong>で役割が違う。プロトコル（HTTP？TCP/UDP？）と固定IPの要否がポイント。</div>
+  <div class="compare-body">
+    <div class="compare-side left">
+      <h3 style="color:var(--accent)">CloudFront</h3>
+      <div class="one-liner">CDN — エッジでコンテンツをキャッシュして高速配信</div>
+      <ul>
+        <li><strong>コンテンツキャッシュ</strong>（静的+動的）</li>
+        <li><strong>HTTP/HTTPS</strong>プロトコル専用</li>
+        <li>オリジン: S3/ALB/EC2/カスタム</li>
+        <li>Lambda@Edge/CloudFront Functionsでエッジ処理</li>
+        <li>OAC（Origin Access Control）でS3を非公開に</li>
+        <li>地理制限（Geo Restriction）対応</li>
+        <li>署名付きURL/Cookieでコンテンツ保護</li>
+      </ul>
+    </div>
+    <div class="compare-side right">
+      <h3 style="color:var(--network)">Global Accelerator</h3>
+      <div class="one-liner">ネットワーク最適化 — AWSバックボーンで最寄りリージョンへ高速ルーティング</div>
+      <ul>
+        <li><strong>TCP/UDP</strong>をAWSグローバルネットワーク経由で最適ルーティング</li>
+        <li><strong>固定Anycast IP</strong>（2つ）を提供</li>
+        <li><strong>キャッシュなし</strong>（毎回オリジンまで到達）</li>
+        <li>エンドポイント: ALB/NLB/EC2/Elastic IP</li>
+        <li>ヘルスチェック+自動フェイルオーバー</li>
+        <li>エンドポイント重み設定（Blue/Green デプロイ）</li>
+      </ul>
+    </div>
+  </div>
+  <div class="decision">
+    <strong>HTTP/コンテンツキャッシュ/S3配信</strong> <span class="arrow">→</span> CloudFront &nbsp;|&nbsp;
+    <strong>非HTTP(TCP/UDP)/固定IP/ゲーム/IoT</strong> <span class="arrow">→</span> Global Accelerator &nbsp;|&nbsp;
+    <strong>IPアドレスのホワイトリスト要件</strong> <span class="arrow">→</span> GA（固定IP）
+  </div>
+  <div class="trap">「固定IPでHTTPを配信したい」→CloudFrontは動的IPなのでNG。<strong>Global Accelerator</strong>（固定Anycast IP）を使う。ただし「S3静的サイトを高速配信」ならCloudFront一択（GAはS3をオリジンにできない）。</div>
+</div>
+
+<!-- ═══ Transit Gateway vs VPCピアリング ═══ -->
+<div class="compare-card" data-cat="network">
+  <div class="compare-title"><span class="vs-badge">VS</span> Transit Gateway vs VPCピアリング <span class="tag" style="background:rgba(163,113,247,0.2);color:var(--network)">NW</span></div>
+  <div class="compare-context"><strong>VPC同士の接続方法</strong>の比較。2-3個ならピアリングで十分だが、数が増えるとフルメッシュが爆発する。「多数のVPCを一元管理」はTransit Gateway一択。</div>
+  <div class="compare-body">
+    <div class="compare-side left">
+      <h3 style="color:var(--accent)">Transit Gateway (TGW)</h3>
+      <div class="one-liner">ハブ&スポーク — 中央ハブで多数のVPC/オンプレを一元接続</div>
+      <ul>
+        <li><strong>ハブ&スポーク</strong>型ネットワーク</li>
+        <li>数千のVPC+VPN+DXを<strong>1つのハブ</strong>で接続</li>
+        <li><strong>推移的ルーティング</strong>対応（A→TGW→B→TGW→C）</li>
+        <li>ルートテーブルで<strong>通信の分離</strong>が可能</li>
+        <li>マルチキャスト対応</li>
+        <li>リージョン間ピアリング対応</li>
+        <li>RAM（Resource Access Manager）で他アカウントと共有</li>
+      </ul>
+    </div>
+    <div class="compare-side right">
+      <h3 style="color:var(--network)">VPCピアリング</h3>
+      <div class="one-liner">1対1接続 — 2つのVPCを直接プライベートにつなぐ</div>
+      <ul>
+        <li><strong>1対1</strong>のVPC間プライベート接続</li>
+        <li><strong>推移的ルーティング不可</strong>（A↔B, B↔C でも A↔C は通らない）</li>
+        <li>クロスリージョン/クロスアカウント対応</li>
+        <li><strong>帯域制限なし</strong>（高パフォーマンス）</li>
+        <li>低コスト（データ転送料金のみ）</li>
+        <li>CIDRが<strong>重複不可</strong></li>
+      </ul>
+    </div>
+  </div>
+  <div class="decision">
+    <strong>2-3個のVPCを安く接続</strong> <span class="arrow">→</span> VPCピアリング &nbsp;|&nbsp;
+    <strong>多数VPC+オンプレの一元管理</strong> <span class="arrow">→</span> Transit Gateway &nbsp;|&nbsp;
+    <strong>推移的通信が必要</strong> <span class="arrow">→</span> Transit Gateway
+  </div>
+  <div class="trap">「VPC AとB、BとCがピアリングしていればAからCに通信できる」→<strong>できない</strong>（推移的ルーティング不可）。3つ以上のVPCが相互通信するなら<strong>Transit Gateway</strong>が正解。ピアリングだとフルメッシュ接続が必要。</div>
+</div>
+
+<!-- ═══ Kinesis Streams vs Firehose ═══ -->
+<div class="compare-card" data-cat="integration">
+  <div class="compare-title"><span class="vs-badge">VS</span> Kinesis Data Streams vs Firehose <span class="tag" style="background:rgba(219,97,162,0.2);color:var(--integration)">統合</span></div>
+  <div class="compare-context">ストリーミングデータの処理方法。<strong>「リアルタイムにカスタム処理」か「とにかくS3/Redshiftに流し込む」</strong>かで決まる。管理の手間とリアルタイム性のトレードオフ。</div>
+  <div class="compare-body">
+    <div class="compare-side left">
+      <h3 style="color:var(--accent)">Kinesis Data Streams</h3>
+      <div class="one-liner">カスタムストリーム処理 — シャードを管理してリアルタイムに処理</div>
+      <ul>
+        <li><strong>リアルタイム</strong>（200ms以下のレイテンシー）</li>
+        <li><strong>シャード</strong>単位でスループット管理（1MB/s入力）</li>
+        <li>データ保持<strong>1日〜365日</strong></li>
+        <li>コンシューマー: Lambda/KCL/Flink等で<strong>カスタム処理</strong></li>
+        <li>プロビジョンド or <strong>オンデマンド</strong>容量モード</li>
+        <li>複数コンシューマーが同じデータを読める（ファンアウト）</li>
+        <li>Enhanced Fan-Out: コンシューマーごとに2MB/s</li>
+      </ul>
+    </div>
+    <div class="compare-side right">
+      <h3 style="color:var(--network)">Kinesis Data Firehose</h3>
+      <div class="one-liner">マネージド配信パイプ — S3/Redshift/OpenSearchに自動で流し込む</div>
+      <ul>
+        <li><strong>ニアリアルタイム</strong>（最小60秒バッファ）</li>
+        <li><strong>フルマネージド</strong>（シャード管理不要、自動スケール）</li>
+        <li>配信先: <strong>S3/Redshift/OpenSearch/Splunk/HTTP</strong></li>
+        <li>データ<strong>変換</strong>（Lambda連携で加工可能）</li>
+        <li>データ圧縮/フォーマット変換（Parquet/ORC）</li>
+        <li>データを<strong>保持しない</strong>（配信したら終わり）</li>
+        <li>従量課金（処理データ量のみ）</li>
+      </ul>
+    </div>
+  </div>
+  <div class="decision">
+    <strong>カスタムリアルタイム処理/複数コンシューマー</strong> <span class="arrow">→</span> Data Streams &nbsp;|&nbsp;
+    <strong>S3/Redshiftへのデータ投入</strong> <span class="arrow">→</span> Firehose &nbsp;|&nbsp;
+    <strong>管理の手間を最小に</strong> <span class="arrow">→</span> Firehose
+  </div>
+  <div class="trap">「リアルタイムダッシュボード」→Firehose（60秒遅延）ではなく<strong>Data Streams</strong>。「ログをS3に保存」→Data Streams（シャード管理が面倒）ではなく<strong>Firehose</strong>。「リアルタイム」と「ニアリアルタイム」の違いを見逃さない。</div>
+</div>
+
+<!-- ═══ Organizations SCP vs IAMポリシー ═══ -->
+<div class="compare-card" data-cat="security">
+  <div class="compare-title"><span class="vs-badge">VS</span> SCP vs IAMポリシー <span class="tag" style="background:rgba(248,81,73,0.2);color:var(--security)">Security</span></div>
+  <div class="compare-context">権限管理の2階層構造。SCPは<strong>「できることの上限」</strong>を組織レベルで設定し、IAMポリシーはその範囲内で<strong>「具体的にやれること」</strong>を個人/ロールに付与する。両方許可されて初めてアクセス可能。</div>
+  <div class="compare-body">
+    <div class="compare-side left">
+      <h3 style="color:var(--accent)">SCP (Service Control Policy)</h3>
+      <div class="one-liner">ガードレール — アカウント全体の権限の天井を決める</div>
+      <ul>
+        <li><strong>Organizations</strong>のOU/アカウントに適用</li>
+        <li>権限を<strong>付与しない</strong>（上限を制限するだけ）</li>
+        <li>SCPで拒否 → <strong>IAMで許可しても絶対不可</strong></li>
+        <li>管理アカウントには<strong>適用されない</strong></li>
+        <li>OU階層で<strong>継承</strong>（上位の制限が下位に波及）</li>
+        <li>「この組織ではap-northeast-1以外使えない」等の大枠制御</li>
+      </ul>
+    </div>
+    <div class="compare-side right">
+      <h3 style="color:var(--network)">IAMポリシー</h3>
+      <div class="one-liner">個別権限 — ユーザー/ロールに具体的なアクセスを許可</div>
+      <ul>
+        <li><strong>ユーザー/グループ/ロール</strong>に直接アタッチ</li>
+        <li>権限を<strong>付与する</strong>（Allow/Deny）</li>
+        <li>Identity-based / Resource-based の2種類</li>
+        <li>きめ細かい<strong>Action/Resource/Condition</strong>指定</li>
+        <li>ポリシーの評価ロジック: 明示的Deny > Allow > 暗黙的Deny</li>
+        <li>SCPの<strong>許可範囲内</strong>でのみ有効</li>
+      </ul>
+    </div>
+  </div>
+  <div class="decision">
+    <strong>SCP許可 + IAM許可</strong> <span class="arrow">→</span> アクセス可能 &nbsp;|&nbsp;
+    <strong>SCP拒否</strong> <span class="arrow">→</span> IAMで何を許可してもアクセス不可 &nbsp;|&nbsp;
+    <strong>組織全体のリージョン制限</strong> <span class="arrow">→</span> SCP
+  </div>
+  <div class="trap">「SCPで全権限を許可すれば全操作できる」→<strong>嘘</strong>。SCPは上限を決めるだけで、IAMポリシーで実際に許可しなければ何もできない。また<strong>管理アカウント（root）にはSCPが効かない</strong>→管理アカウントでの操作制限は別の仕組みが必要。</div>
+</div>
+
+<!-- ═══ CloudFormation vs Beanstalk ═══ -->
+<div class="compare-card" data-cat="compute">
+  <div class="compare-title"><span class="vs-badge">VS</span> CloudFormation vs Elastic Beanstalk <span class="tag" style="background:rgba(255,153,0,0.2);color:var(--compute)">Compute</span></div>
+  <div class="compare-context"><strong>インフラを自動構築する</strong>2つの方法。CloudFormationは「何でも定義できるIaC」、Beanstalkは「Webアプリを手軽にデプロイするPaaS」。問題文の「制御レベル」で判断。</div>
+  <div class="compare-body">
+    <div class="compare-side left">
+      <h3 style="color:var(--accent)">CloudFormation</h3>
+      <div class="one-liner">IaC — JSON/YAMLでAWSインフラを丸ごとコード化</div>
+      <ul>
+        <li><strong>Infrastructure as Code</strong>（全AWSリソース対応）</li>
+        <li>JSON/YAMLの<strong>テンプレート</strong>でスタック定義</li>
+        <li><strong>ネストスタック</strong>で大規模構成を分割管理</li>
+        <li>ドリフト検出（手動変更の検知）</li>
+        <li>Change Sets: 変更内容のプレビュー</li>
+        <li>StackSets: <strong>マルチアカウント/リージョン展開</strong></li>
+        <li>ロールバック自動（失敗時に元に戻す）</li>
+      </ul>
+    </div>
+    <div class="compare-side right">
+      <h3 style="color:var(--network)">Elastic Beanstalk</h3>
+      <div class="one-liner">PaaS — コードをアップロードするだけでWebアプリがデプロイされる</div>
+      <ul>
+        <li><strong>Webアプリ特化</strong>のPaaS（内部でCFnを使用）</li>
+        <li>対応: Java/Python/Node/.NET/Go/Docker等</li>
+        <li>EC2/ALB/ASG/RDS等を<strong>自動プロビジョニング</strong></li>
+        <li>デプロイ戦略: All at once/Rolling/Blue-Green等</li>
+        <li>環境設定はカスタマイズ可能（.ebextensions）</li>
+        <li><strong>無料</strong>（作成されたリソース分のみ課金）</li>
+      </ul>
+    </div>
+  </div>
+  <div class="decision">
+    <strong>インフラ全体を細かく定義/再現</strong> <span class="arrow">→</span> CloudFormation &nbsp;|&nbsp;
+    <strong>Webアプリを手軽にデプロイ</strong> <span class="arrow">→</span> Elastic Beanstalk &nbsp;|&nbsp;
+    <strong>マルチアカウント一斉展開</strong> <span class="arrow">→</span> CloudFormation StackSets
+  </div>
+  <div class="trap">「Beanstalkはサーバーレス」→<strong>違う</strong>（内部でEC2が動いている）。サーバーレスのWebアプリなら<strong>Lambda + API Gateway</strong>。また「既存のVPC/サブネット構成を含めたインフラ全体をテンプレート化」はBeanstalkの範疇外→<strong>CloudFormation</strong>。</div>
+</div>
+
+<!-- ═══ Lambda vs Fargate vs EC2 ═══ -->
+<div class="compare-card" data-cat="compute">
+  <div class="compare-title"><span class="vs-badge">VS</span> Lambda vs Fargate vs EC2 <span class="tag" style="background:rgba(255,153,0,0.2);color:var(--compute)">Compute</span></div>
+  <div class="compare-context">コンピュート選択の3段階。<strong>管理負担と自由度のトレードオフ</strong>: Lambda（関数だけ書く）→ Fargate（コンテナだけ定義）→ EC2（全部自分で管理）。問題文の「制限時間」と「制御要件」が鍵。</div>
+  <div class="compare-three">
+    <div class="compare-side left">
+      <h3 style="color:var(--accent)">Lambda</h3>
+      <div class="one-liner">関数実行 — イベントをトリガーにコードを走らせる</div>
+      <ul>
+        <li><strong>イベント駆動</strong>（S3/API GW/SQS等がトリガー）</li>
+        <li>実行時間<strong>最大15分</strong></li>
+        <li>メモリ: 128MB〜10GB</li>
+        <li><strong>同時実行</strong>: デフォルト1000（引き上げ可能）</li>
+        <li>コールドスタート（初回起動遅延）あり</li>
+        <li>サーバー管理<strong>完全不要</strong></li>
+        <li>実行時間×メモリ量の<strong>従量課金</strong></li>
+      </ul>
+    </div>
+    <div class="compare-side mid">
+      <h3 style="color:var(--compute)">Fargate</h3>
+      <div class="one-liner">サーバーレスコンテナ — コンテナイメージを渡すだけで実行</div>
+      <ul>
+        <li><strong>ECS/EKS</strong>のサーバーレス起動タイプ</li>
+        <li>実行時間<strong>制限なし</strong></li>
+        <li>Dockerコンテナをそのまま実行</li>
+        <li>vCPU/メモリを<strong>タスク単位</strong>で指定</li>
+        <li>EC2インスタンスの管理<strong>不要</strong></li>
+        <li>ECS Service+ALBで常時稼働も可能</li>
+        <li>EC2起動タイプより割高</li>
+      </ul>
+    </div>
+    <div class="compare-side right">
+      <h3 style="color:var(--network)">EC2</h3>
+      <div class="one-liner">仮想サーバー — OS含めて何でも自由にカスタマイズ</div>
+      <ul>
+        <li><strong>OS レベルの完全制御</strong></li>
+        <li>GPU/カスタムドライバ/特殊ソフト対応</li>
+        <li>実行時間<strong>制限なし</strong></li>
+        <li>インスタンスタイプで<strong>ハードウェア選択</strong></li>
+        <li>Auto Scaling Group でスケール</li>
+        <li>パッチ適用/監視等の<strong>運用負荷あり</strong></li>
+        <li>購入オプション（RI/Spot等）でコスト最適化</li>
+      </ul>
+    </div>
+  </div>
+  <div class="decision">
+    <strong>短い処理/イベント駆動/15分以内</strong> <span class="arrow">→</span> Lambda &nbsp;|&nbsp;
+    <strong>コンテナ+管理不要/長時間実行</strong> <span class="arrow">→</span> Fargate &nbsp;|&nbsp;
+    <strong>OS制御/GPU/特殊要件</strong> <span class="arrow">→</span> EC2
+  </div>
+  <div class="trap">「15分以上の処理」→Lambdaは不可。<strong>Fargate or EC2</strong>。「GPUが必要」→FargateはGPU非対応→<strong>EC2</strong>。「最小の運用負荷で」→LambdaかFargate（EC2はNG）。「Dockerイメージで実行」→Lambdaもコンテナイメージ対応しているが、15分制限は変わらない。</div>
+</div>
+
+<!-- ═══ Athena vs Redshift vs EMR ═══ -->
+<div class="compare-card" data-cat="db">
+  <div class="compare-title"><span class="vs-badge">VS</span> Athena vs Redshift vs EMR <span class="tag" style="background:rgba(240,192,0,0.2);color:var(--analytics)">分析</span></div>
+  <div class="compare-context">データ分析サービスの3択。<strong>頻度（たまに vs 常時）、規模（GBs vs PBs）、処理（SQL vs カスタム）</strong>で分岐する。「S3のログをSQLで分析したい」はほぼAthena。</div>
+  <div class="compare-three">
+    <div class="compare-side left">
+      <h3 style="color:var(--accent)">Athena</h3>
+      <div class="one-liner">サーバーレスSQL — S3のデータに直接クエリ実行</div>
+      <ul>
+        <li><strong>S3上のデータ</strong>に直接SQLクエリ</li>
+        <li><strong>サーバーレス</strong>（インフラ管理不要）</li>
+        <li><strong>スキャン量課金</strong>（$5/TB）</li>
+        <li>Parquet/ORC形式で<strong>コスト削減</strong>（列圧縮）</li>
+        <li>Glueデータカタログと連携</li>
+        <li>アドホック分析/ログ調査に最適</li>
+      </ul>
+    </div>
+    <div class="compare-side mid">
+      <h3 style="color:var(--compute)">Redshift</h3>
+      <div class="one-liner">データウェアハウス — PB級データの定常分析</div>
+      <ul>
+        <li><strong>列指向</strong>ストレージのDWH</li>
+        <li><strong>常時稼働</strong>クラスター（Serverlessもあり）</li>
+        <li>大量データの<strong>複雑な集約/JOIN</strong>が高速</li>
+        <li>Redshift Spectrum: S3データも直接クエリ</li>
+        <li>COPY/UNLOADでS3とデータ連携</li>
+        <li>BIツール（QuickSight等）連携に最適</li>
+      </ul>
+    </div>
+    <div class="compare-side right">
+      <h3 style="color:var(--network)">EMR</h3>
+      <div class="one-liner">ビッグデータ基盤 — Hadoop/Sparkで大規模分散処理</div>
+      <ul>
+        <li><strong>Hadoop/Spark/Hive/Presto</strong>等のOSSフレームワーク</li>
+        <li><strong>PB級</strong>の分散ETL/データ変換</li>
+        <li>機械学習/データサイエンス処理</li>
+        <li>EC2/EKS/Serverlessの起動モード</li>
+        <li>スポットインスタンスで<strong>コスト最適化</strong></li>
+        <li>高度にカスタマイズ可能な処理パイプライン</li>
+      </ul>
+    </div>
+  </div>
+  <div class="decision">
+    <strong>たまにS3をSQL分析/ログ調査</strong> <span class="arrow">→</span> Athena &nbsp;|&nbsp;
+    <strong>常時BIダッシュボード/定常分析</strong> <span class="arrow">→</span> Redshift &nbsp;|&nbsp;
+    <strong>大規模ETL/Spark/ML</strong> <span class="arrow">→</span> EMR
+  </div>
+  <div class="trap">「S3のアクセスログを月1回分析したい」→Redshift（常時稼働でコスト高）ではなく<strong>Athena</strong>。「毎日のBIレポート+大量JOIN」→Athena（スキャンコスト爆発）ではなく<strong>Redshift</strong>。分析頻度とデータ量がキーワード。</div>
+</div>
+
+<!-- ═══ NAT Gateway vs NATインスタンス ═══ -->
+<div class="compare-card" data-cat="network">
+  <div class="compare-title"><span class="vs-badge">VS</span> NAT Gateway vs NATインスタンス <span class="tag" style="background:rgba(163,113,247,0.2);color:var(--network)">NW</span></div>
+  <div class="compare-context">プライベートサブネットからインターネットへ出る方法。<strong>試験ではほぼ100%「NAT Gateway」が正解</strong>。NATインスタンスは「既存環境の移行」文脈でのみ登場する旧式ソリューション。</div>
+  <div class="compare-body">
+    <div class="compare-side left">
+      <h3 style="color:var(--accent)">NAT Gateway</h3>
+      <div class="one-liner">マネージドNAT — AWSが管理する高可用なNATサービス</div>
+      <ul>
+        <li><strong>フルマネージド</strong>（パッチ/監視不要）</li>
+        <li><strong>AZ内で高可用性</strong>（自動スケール、最大45Gbps）</li>
+        <li>Elastic IP<strong>1つ</strong>を関連付け</li>
+        <li>SG不要（NACLのみで制御）</li>
+        <li>マルチAZ冗長化は<strong>AZごとに1つ</strong>配置</li>
+        <li>ポートフォワーディング<strong>不可</strong></li>
+        <li>時間課金 + データ処理料金</li>
+      </ul>
+    </div>
+    <div class="compare-side right">
+      <h3 style="color:var(--network)">NATインスタンス</h3>
+      <div class="one-liner">EC2ベースNAT — 自分でEC2を立ててNAT設定する旧式方式</div>
+      <ul>
+        <li><strong>EC2インスタンス</strong>上でNAT設定</li>
+        <li>手動管理（パッチ/監視/スケール全部自分）</li>
+        <li><strong>送信元/宛先チェック無効化</strong>が必要</li>
+        <li>セキュリティグループで制御</li>
+        <li>ポートフォワーディング<strong>可能</strong></li>
+        <li>踏み台サーバー兼用可能</li>
+        <li>スポット/小型インスタンスで<strong>低コスト</strong>可能</li>
+      </ul>
+    </div>
+  </div>
+  <div class="decision">
+    <strong>試験の答え: ほぼ100% NAT Gateway</strong>。NATインスタンスは旧式 <span class="arrow">→</span> 「NAT GWに移行」が正解パターン &nbsp;|&nbsp;
+    <strong>ポートフォワーディング必要</strong> <span class="arrow">→</span> NATインスタンス（稀なケース）
+  </div>
+  <div class="trap">「NATインスタンスで問題が起きている」→答えは<strong>NAT Gatewayに移行</strong>。「コスト削減のためNATインスタンスにする」は罠選択肢（管理コスト増大）。「NATインスタンスの送信元/宛先チェック」の知識は試験で問われることがある。</div>
+</div>
+
+<!-- ═══ SSE-S3 vs SSE-KMS vs SSE-C ═══ -->
+<div class="compare-card" data-cat="security">
+  <div class="compare-title"><span class="vs-badge">VS</span> SSE-S3 vs SSE-KMS vs SSE-C <span class="tag" style="background:rgba(248,81,73,0.2);color:var(--security)">Security</span></div>
+  <div class="compare-context">S3のサーバーサイド暗号化3方式。<strong>「誰がキーを管理するか」と「監査ログが必要か」</strong>で選ぶ。2023年からSSE-S3がデフォルト有効になった点も重要。</div>
+  <div class="compare-three">
+    <div class="compare-side left">
+      <h3 style="color:var(--accent)">SSE-S3</h3>
+      <div class="one-liner">S3管理キー — とりあえず暗号化したいならこれ</div>
+      <ul>
+        <li><strong>S3がキーを管理</strong>（完全自動）</li>
+        <li>AES-256暗号化</li>
+        <li>2023年1月から<strong>デフォルトで有効</strong></li>
+        <li>追加コスト<strong>なし</strong></li>
+        <li>キーのローテーションはAWSが自動</li>
+        <li>監査証跡なし（誰がキーを使ったか不明）</li>
+      </ul>
+    </div>
+    <div class="compare-side mid">
+      <h3 style="color:var(--compute)">SSE-KMS</h3>
+      <div class="one-liner">KMS管理キー — 監査+きめ細かいアクセス制御</div>
+      <ul>
+        <li><strong>AWS KMS</strong>がキーを管理</li>
+        <li><strong>CloudTrail</strong>でキー使用の監査証跡</li>
+        <li>キーポリシーで<strong>誰が復号できるか</strong>制御</li>
+        <li>カスタマーマネージドキー or AWSマネージドキー</li>
+        <li>自動ローテーション（1年ごと）</li>
+        <li>API制限あり（<strong>リクエストクォータ</strong>に注意）</li>
+      </ul>
+    </div>
+    <div class="compare-side right">
+      <h3 style="color:var(--network)">SSE-C</h3>
+      <div class="one-liner">顧客提供キー — 自社でキーを完全管理したい場合</div>
+      <ul>
+        <li><strong>顧客がキーを提供</strong>（毎回リクエストに含める）</li>
+        <li>AWSはキーを<strong>保持しない</strong></li>
+        <li><strong>HTTPS必須</strong>（HTTPは使用不可）</li>
+        <li>キー管理の全責任が顧客側</li>
+        <li>キーを紛失→データ復元<strong>不可能</strong></li>
+        <li>S3コンソールからは操作不可（API/CLI必須）</li>
+      </ul>
+    </div>
+  </div>
+  <div class="decision">
+    <strong>とりあえず暗号化（デフォルト）</strong> <span class="arrow">→</span> SSE-S3 &nbsp;|&nbsp;
+    <strong>監査証跡/アクセス制御/ローテーション</strong> <span class="arrow">→</span> SSE-KMS &nbsp;|&nbsp;
+    <strong>自社キー完全管理（規制要件）</strong> <span class="arrow">→</span> SSE-C
+  </div>
+  <div class="trap">「暗号化キーの使用ログを監査したい」→SSE-S3では監査不可→<strong>SSE-KMS</strong>。「大量のS3 GETリクエスト+SSE-KMS」→KMSの<strong>リクエストクォータ制限</strong>でスロットリングされる→S3バケットキーの有効化で解決。</div>
+</div>
+
+<!-- ═══ 購入オプション ═══ -->
+<div class="compare-card" data-cat="cost">
+  <div class="compare-title"><span class="vs-badge">比較</span> EC2購入オプション <span class="tag" style="background:rgba(62,207,142,0.2);color:var(--arrow)">Cost</span></div>
+  <div class="compare-context">EC2のコスト最適化の要。<strong>ワークロードの特性（安定/変動/中断OK）</strong>でオプションを使い分ける。複数オプションの組み合わせも頻出パターン。</div>
+  <div class="compare-body" style="flex-direction:column;padding:14px 16px;">
+    <table style="width:100%;font-size:0.8rem;border-collapse:collapse;">
+      <tr style="border-bottom:1px solid var(--border);">
+        <th style="text-align:left;padding:6px 8px;color:var(--arrow)">オプション</th>
+        <th style="text-align:left;padding:6px 8px;color:var(--text-dim)">割引率</th>
+        <th style="text-align:left;padding:6px 8px;color:var(--text-dim)">コミット</th>
+        <th style="text-align:left;padding:6px 8px;color:var(--text-dim)">ユースケース</th>
+      </tr>
+      <tr style="border-bottom:1px solid var(--border);"><td style="padding:6px 8px;font-weight:600;">オンデマンド</td><td style="padding:6px 8px;color:var(--text-dim)">なし</td><td style="padding:6px 8px;color:var(--text-dim)">なし</td><td style="padding:6px 8px;color:var(--text-dim)">短期/テスト/予測不能</td></tr>
+      <tr style="border-bottom:1px solid var(--border);"><td style="padding:6px 8px;font-weight:600;">リザーブド (RI)</td><td style="padding:6px 8px;color:var(--text-dim)">最大72%</td><td style="padding:6px 8px;color:var(--text-dim)">1年 or 3年</td><td style="padding:6px 8px;color:var(--text-dim)">24/365安定稼働（DB等）</td></tr>
+      <tr style="border-bottom:1px solid var(--border);"><td style="padding:6px 8px;font-weight:600;">Savings Plans</td><td style="padding:6px 8px;color:var(--text-dim)">最大72%</td><td style="padding:6px 8px;color:var(--text-dim)">1年 or 3年（$/時間）</td><td style="padding:6px 8px;color:var(--text-dim)">EC2/Fargate/Lambdaの柔軟割引</td></tr>
+      <tr style="border-bottom:1px solid var(--border);"><td style="padding:6px 8px;font-weight:600;">スポット</td><td style="padding:6px 8px;color:var(--text-dim)">最大90%</td><td style="padding:6px 8px;color:var(--text-dim)">なし（2分前通知で中断）</td><td style="padding:6px 8px;color:var(--text-dim)">バッチ/CI/CD/耐障害処理</td></tr>
+      <tr style="border-bottom:1px solid var(--border);"><td style="padding:6px 8px;font-weight:600;">Dedicated Host</td><td style="padding:6px 8px;color:var(--text-dim)">RI適用可</td><td style="padding:6px 8px;color:var(--text-dim)">オンデマンド or RI</td><td style="padding:6px 8px;color:var(--text-dim)">ライセンス要件（BYOL）</td></tr>
+      <tr><td style="padding:6px 8px;font-weight:600;">Dedicated Instance</td><td style="padding:6px 8px;color:var(--text-dim)">割増</td><td style="padding:6px 8px;color:var(--text-dim)">なし</td><td style="padding:6px 8px;color:var(--text-dim)">物理分離要件（コンプライアンス）</td></tr>
+    </table>
+  </div>
+  <div class="decision">
+    <strong>24/365安定稼働</strong> <span class="arrow">→</span> RI / Savings Plans &nbsp;|&nbsp;
+    <strong>中断OK（バッチ/分散処理）</strong> <span class="arrow">→</span> スポット &nbsp;|&nbsp;
+    <strong>ライセンスBYOL</strong> <span class="arrow">→</span> Dedicated Host &nbsp;|&nbsp;
+    <strong>柔軟にサービスまたぎ割引</strong> <span class="arrow">→</span> Compute Savings Plans
+  </div>
+  <div class="trap">「スポットインスタンスでデータベースを動かす」→<strong>中断されるのでNG</strong>。DBは安定稼働が必要→RI。「Dedicated HostとDedicated Instanceの違い」→Hostは物理サーバー丸ごと専有（ソケット/コア単位のライセンス対応）、Instanceは同じ物理HWに他テナントが来ないだけ。</div>
+</div>
+
+<!-- ═══ Storage Gateway種類 ═══ -->
+<div class="compare-card" data-cat="storage">
+  <div class="compare-title"><span class="vs-badge">比較</span> Storage Gateway の種類 <span class="tag" style="background:rgba(62,207,142,0.2);color:var(--storage)">Storage</span></div>
+  <div class="compare-context">オンプレミスとAWSストレージの<strong>ハイブリッド接続</strong>を実現する3タイプ。問題文の「オンプレからどのプロトコルでアクセスするか」（NFS/iSCSI/テープ）で決まる。</div>
+  <div class="compare-three">
+    <div class="compare-side left">
+      <h3 style="color:var(--accent)">S3 File Gateway</h3>
+      <div class="one-liner">ファイル → S3 — NFS/SMBでS3を透過的にアクセス</div>
+      <ul>
+        <li><strong>NFS/SMB</strong>プロトコルでアクセス</li>
+        <li>ファイルとして操作→S3オブジェクトとして保存</li>
+        <li><strong>ローカルキャッシュ</strong>で頻繁アクセスを高速化</li>
+        <li>Active Directory統合（SMB）</li>
+        <li>S3ライフサイクルポリシー適用可能</li>
+        <li>オンプレのファイルサーバー拡張に最適</li>
+      </ul>
+    </div>
+    <div class="compare-side mid">
+      <h3 style="color:var(--compute)">Volume Gateway</h3>
+      <div class="one-liner">ブロック → EBS — iSCSIでオンプレにボリュームを提供</div>
+      <ul>
+        <li><strong>iSCSI</strong>プロトコルでブロックアクセス</li>
+        <li><strong>Cached</strong>: プライマリデータはS3、キャッシュはローカル</li>
+        <li><strong>Stored</strong>: プライマリデータはローカル、S3にバックアップ</li>
+        <li>EBSスナップショットとして<strong>バックアップ</strong></li>
+        <li>スナップショットからEC2にボリュームを復元可能</li>
+      </ul>
+    </div>
+    <div class="compare-side right">
+      <h3 style="color:var(--network)">Tape Gateway</h3>
+      <div class="one-liner">仮想テープ → Glacier — テープバックアップをクラウドに移行</div>
+      <ul>
+        <li><strong>仮想テープライブラリ</strong>（VTL）を提供</li>
+        <li>既存のバックアップソフトと<strong>互換性あり</strong></li>
+        <li>テープは<strong>S3/Glacier/Deep Archive</strong>に保存</li>
+        <li>物理テープの購入/管理/保管コスト削減</li>
+        <li>レガシーバックアップシステムの<strong>クラウド移行</strong></li>
+      </ul>
+    </div>
+  </div>
+  <div class="decision">
+    <strong>ファイル共有(NFS/SMB)→S3</strong> <span class="arrow">→</span> S3 File GW &nbsp;|&nbsp;
+    <strong>ブロックストレージ(iSCSI)</strong> <span class="arrow">→</span> Volume GW &nbsp;|&nbsp;
+    <strong>テープバックアップのクラウド移行</strong> <span class="arrow">→</span> Tape GW
+  </div>
+  <div class="trap">「オンプレのバックアップをGlacierに保存したい」+「テープ」→<strong>Tape Gateway</strong>。「テープ」がなければFile GWかも。Volume GWの「Cached vs Stored」は頻出: データを<strong>ローカルに置きたい</strong>→Stored、<strong>S3に置いてコスト削減</strong>→Cached。</div>
+</div>
+
+<!-- ═══ Route 53 ルーティング ═══ -->
+<div class="compare-card" data-cat="network">
+  <div class="compare-title"><span class="vs-badge">比較</span> Route 53 ルーティングポリシー <span class="tag" style="background:rgba(163,113,247,0.2);color:var(--network)">NW</span></div>
+  <div class="compare-context">DNSレベルでトラフィックをどこに向けるか。<strong>「DR（フェイルオーバー）」「レイテンシー最適化」「カナリアリリース（加重）」</strong>のどれが問われているかを問題文から読み取る。</div>
+  <div class="compare-body" style="flex-direction:column;padding:14px 16px;">
+    <table style="width:100%;font-size:0.8rem;border-collapse:collapse;">
+      <tr style="border-bottom:1px solid var(--border);">
+        <th style="text-align:left;padding:6px 8px;color:var(--network)">ポリシー</th>
+        <th style="text-align:left;padding:6px 8px;color:var(--text-dim)">用途</th>
+        <th style="text-align:left;padding:6px 8px;color:var(--text-dim)">ヘルスチェック</th>
+      </tr>
+      <tr style="border-bottom:1px solid var(--border);"><td style="padding:6px 8px;font-weight:600;">シンプル</td><td style="padding:6px 8px;color:var(--text-dim)">1レコード（デフォルト）。複数値を返す場合はクライアントがランダム選択</td><td style="padding:6px 8px;color:var(--text-dim)">不可</td></tr>
+      <tr style="border-bottom:1px solid var(--border);"><td style="padding:6px 8px;font-weight:600;">加重 (Weighted)</td><td style="padding:6px 8px;color:var(--text-dim)">トラフィック比率分散。カナリアリリース（90%旧/10%新）</td><td style="padding:6px 8px;color:var(--text-dim)">対応</td></tr>
+      <tr style="border-bottom:1px solid var(--border);"><td style="padding:6px 8px;font-weight:600;">レイテンシー</td><td style="padding:6px 8px;color:var(--text-dim)">最も低レイテンシーのリージョンへルーティング</td><td style="padding:6px 8px;color:var(--text-dim)">対応</td></tr>
+      <tr style="border-bottom:1px solid var(--border);"><td style="padding:6px 8px;font-weight:600;color:var(--security)">フェイルオーバー</td><td style="padding:6px 8px;color:var(--text-dim)">プライマリ障害時にセカンダリへ自動切替（Active-Passive DR）</td><td style="padding:6px 8px;color:var(--text-dim)"><strong>必須</strong></td></tr>
+      <tr style="border-bottom:1px solid var(--border);"><td style="padding:6px 8px;font-weight:600;">地理的位置</td><td style="padding:6px 8px;color:var(--text-dim)">ユーザーの地域/国に基づくルーティング（コンテンツローカライズ/規制対応）</td><td style="padding:6px 8px;color:var(--text-dim)">対応</td></tr>
+      <tr style="border-bottom:1px solid var(--border);"><td style="padding:6px 8px;font-weight:600;">地理的近接性</td><td style="padding:6px 8px;color:var(--text-dim)">リソースまでの距離+バイアス値でルーティング（Traffic Flow必要）</td><td style="padding:6px 8px;color:var(--text-dim)">対応</td></tr>
+      <tr><td style="padding:6px 8px;font-weight:600;">マルチバリュー</td><td style="padding:6px 8px;color:var(--text-dim)">最大8つの健全なリソースIPをランダム返却（簡易LB）</td><td style="padding:6px 8px;color:var(--text-dim)">対応</td></tr>
+    </table>
+  </div>
+  <div class="decision">
+    <strong>DR構成/Active-Passive</strong> <span class="arrow">→</span> フェイルオーバー &nbsp;|&nbsp;
+    <strong>カナリアリリース（10%だけ新バージョン）</strong> <span class="arrow">→</span> 加重 &nbsp;|&nbsp;
+    <strong>最速リージョンへ</strong> <span class="arrow">→</span> レイテンシー &nbsp;|&nbsp;
+    <strong>国ごとに異なるコンテンツ</strong> <span class="arrow">→</span> 地理的位置
+  </div>
+  <div class="trap">「レイテンシーベース」と「地理的位置ベース」を混同しない。レイテンシーは<strong>実測の応答速度</strong>で判断、地理的位置は<strong>ユーザーの所在国/地域</strong>で判断（コンプライアンス要件向き）。フェイルオーバーにはヘルスチェックが<strong>必須</strong>。</div>
+</div>
+
+</div>
+
+<div style="text-align:center;margin-top:30px;padding:20px;color:var(--text-dim);font-size:0.8rem;border-top:1px solid var(--border)">
+  AWS SAA-C03 比較チートシート | 25パターン | 2026年3月作成
+</div>
+
+<script>
+function filterCards(cat) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  document.querySelectorAll('.compare-card').forEach(card => {
+    if (cat === 'all' || card.dataset.cat === cat) {
+      card.style.display = '';
+    } else {
+      card.style.display = 'none';
+    }
+  });
+}
+</script>
+
+</body>
+</html>

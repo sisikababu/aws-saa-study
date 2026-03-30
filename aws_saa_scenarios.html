@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS SAA-C03 シナリオ集</title>
+<style>
+:root {
+  --bg: #0d1117; --surface: #161b22; --border: #30363d; --text: #e6edf3; --text-dim: #8b949e;
+  --compute: #FF9900; --storage: #3ECF8E; --db: #4A90D9; --network: #A371F7;
+  --security: #F85149; --mgmt: #39D2C0; --integration: #DB61A2; --cost: #7EE787;
+  --accent: #58a6ff;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); padding:20px; }
+.header { text-align:center; margin-bottom:30px; }
+.header h1 { font-size:2rem; margin-bottom:8px; background:linear-gradient(135deg,var(--accent),var(--compute),var(--security)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.header .subtitle { color:var(--text-dim); font-size:0.95rem; }
+.header .hint { color:var(--text-dim); font-size:0.8rem; margin-top:8px; }
+
+nav { display:flex; justify-content:center; gap:8px; margin-bottom:24px; flex-wrap:wrap; }
+nav a { color:var(--text-dim); background:var(--surface); border:1px solid var(--border); padding:6px 14px; border-radius:6px; text-decoration:none; font-size:0.85rem; transition:all .2s; }
+nav a:hover, nav a.active { color:var(--text); border-color:var(--compute); }
+
+.control-bar { display:flex; align-items:center; justify-content:center; gap:16px; margin-bottom:20px; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:10px 20px; max-width:600px; margin:0 auto 20px; flex-wrap:wrap; }
+.control-bar .label { color:var(--text-dim); font-size:0.85rem; }
+.control-bar .count { font-size:1.2rem; font-weight:700; color:var(--storage); }
+.control-bar button { padding:5px 14px; border-radius:6px; cursor:pointer; font-size:0.8rem; border:1px solid; transition:all .2s; }
+.btn-shuffle { background:rgba(88,166,255,0.12); border-color:var(--accent) !important; color:var(--accent); }
+.btn-shuffle:hover { background:rgba(88,166,255,0.25); }
+.btn-reset { background:rgba(248,81,73,0.12); border-color:var(--security) !important; color:var(--security); }
+.btn-reset:hover { background:rgba(248,81,73,0.25); }
+
+.tabs { display:flex; justify-content:center; gap:6px; margin-bottom:20px; flex-wrap:wrap; }
+.tab { background:var(--surface); border:1px solid var(--border); color:var(--text-dim); padding:5px 14px; border-radius:16px; cursor:pointer; font-size:0.8rem; transition:all .2s; }
+.tab:hover, .tab.active { color:var(--text); border-color:var(--accent); background:#1c2333; }
+.tab .tab-count { font-size:0.7rem; opacity:0.6; margin-left:4px; }
+
+.scenarios { display:grid; grid-template-columns:repeat(auto-fill,minmax(450px,1fr)); gap:14px; max-width:1400px; margin:0 auto; }
+
+.scenario { background:var(--surface); border:1px solid var(--border); border-radius:10px; overflow:hidden; cursor:pointer; transition:border-color .2s; }
+.scenario:hover { border-color:var(--accent); }
+.scenario[data-state="2"] { cursor:default; }
+
+.scenario-header { padding:12px 16px; display:flex; align-items:center; gap:8px; border-bottom:1px solid var(--border); }
+.scenario-cat { font-size:0.7rem; padding:2px 8px; border-radius:4px; font-weight:600; }
+.scenario-num { color:var(--text-dim); font-size:0.75rem; margin-left:auto; }
+
+.question { padding:14px 16px; font-size:0.88rem; line-height:1.6; }
+
+.click-prompt { padding:8px 16px 12px; font-size:0.78rem; color:var(--text-dim); text-align:center; transition:opacity .2s; }
+
+.hint-box { display:none; padding:14px 16px; background:rgba(88,166,255,0.06); border-top:2px solid var(--accent); font-size:0.84rem; line-height:1.6; color:var(--accent); }
+.hint-box .hint-label { font-weight:700; font-size:0.8rem; margin-bottom:6px; opacity:0.8; }
+
+.answer { display:none; padding:14px 16px; background:rgba(62,207,142,0.06); border-top:2px solid #3ECF8E; }
+.answer-title { color:#3ECF8E; font-weight:700; font-size:0.92rem; margin-bottom:6px; }
+.answer-service { font-size:0.95rem; font-weight:600; color:var(--text); margin-bottom:8px; }
+.answer-reason { font-size:0.82rem; color:var(--text-dim); line-height:1.6; }
+
+.wrong { display:none; padding:12px 16px; background:rgba(248,81,73,0.04); border-top:1px solid rgba(248,81,73,0.3); }
+.wrong-title { color:var(--security); font-weight:700; font-size:0.8rem; margin-bottom:6px; opacity:0.85; }
+.wrong ul { list-style:none; font-size:0.8rem; color:var(--text-dim); line-height:1.6; }
+.wrong ul li { padding:3px 0; padding-left:14px; position:relative; }
+.wrong ul li::before { content:'\00D7'; position:absolute; left:0; color:var(--security); font-weight:700; }
+.wrong ul li strong { color:var(--text); font-weight:600; }
+
+@media print {
+  :root { --bg:#fff; --surface:#fff; --border:#ddd; --text:#000; --text-dim:#555; }
+  nav, .tabs, .control-bar, .click-prompt { display:none; }
+  .hint-box, .answer, .wrong { display:block !important; }
+}
+@media (max-width:600px) {
+  .scenarios { grid-template-columns:1fr; }
+  .control-bar { gap:10px; padding:8px 12px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>AWS SAA-C03 シナリオ集</h1>
+  <p class="subtitle">試験問題に近い形式で練習 -- 53問のシナリオベース問題</p>
+  <p class="hint">カードをクリックしてヒント → もう一度クリックで答えを表示</p>
+</div>
+
+<nav>
+  <a href="aws_saa_map.html">全サービスマップ</a>
+  <a href="aws_saa_compare.html">比較チートシート</a>
+  <a href="aws_saa_flow.html">選択フローチャート</a>
+  <a href="aws_saa_scenarios.html" class="active">シナリオ集</a>
+  <a href="aws_saa_patterns.html">構成パターン</a>
+  <a href="aws_saa_drill.html">学習ドリル</a>
+</nav>
+
+<div class="control-bar">
+  <span class="label">回答済み:</span>
+  <span class="count" id="scoreCount">0</span>
+  <span class="label">/ <span id="totalCount">0</span></span>
+  <button class="btn-shuffle" onclick="shuffleAll()">&#128256; シャッフル</button>
+  <button class="btn-reset" onclick="resetAll()">&#128260; リセット</button>
+</div>
+
+<div class="tabs" id="tabContainer"></div>
+
+<div class="scenarios" id="scenarioContainer"></div>
+
+<div style="text-align:center;margin-top:30px;padding:20px;color:var(--text-dim);font-size:0.8rem;border-top:1px solid var(--border)">
+  AWS SAA-C03 シナリオ集 | 53問 | 2026年3月作成
+</div>
+
+<script>
+const scenarios = [
+// --- compute ---
+{cat:"compute",label:"コンピュート",color:"var(--compute)",
+ q:"EC2インスタンスの月額コストを最大限削減したい。ワークロードは24時間365日安定稼働で、1年以上使う予定。",
+ hint:"安定稼働+長期利用。中断はNG。どの購入オプションがこの条件に合う？",
+ a:"EC2 Reserved Instances（全額前払い）またはCompute Savings Plans",
+ reason:"安定稼働＋長期利用はリザーブドの最適ケース。全額前払いで最大75%割引。Savings Plansならインスタンスファミリー変更も柔軟。",
+ wrong:["スポットインスタンス: 最大90%割引だが中断リスクあり。24/365安定稼働には使えない","オンデマンド: 割引なしで最もコストが高い。長期利用には不適切","Dedicated Host: ライセンス要件がない限り不要。コストも高い"]},
+
+{cat:"compute",label:"コンピュート",color:"var(--compute)",
+ q:"バッチ処理を最安で実行したい。処理が中断されても最初からやり直せる設計になっている。",
+ hint:"「中断されても最初からやり直せる」がカギ。中断を許容できるなら最も安い選択肢がある。",
+ a:"EC2スポットインスタンス",
+ reason:"中断可能なワークロード＝スポットの条件を完全に満たす。最大90%割引。スポットフリート＋多様なインスタンスタイプで中断リスクも分散できる。",
+ wrong:["オンデマンド: 中断リスクはないが割引もない。コスト最適化の問題では不正解","リザーブド: 長期コミットが必要。バッチ処理は断続的なので無駄が出る","Lambda: 15分制限があるためバッチ処理には不向き（処理時間次第）"]},
+
+{cat:"compute",label:"コンピュート",color:"var(--compute)",
+ q:"画像がS3にアップロードされた時に自動でサムネイルを生成したい。処理は数秒で終わる。",
+ hint:"「S3にアップロードされた時」→イベント駆動。「数秒」→短時間処理。サーバーを常時起動する必要がある？",
+ a:"S3イベント通知 → Lambda",
+ reason:"S3のPutObjectイベントをトリガーにLambda関数を自動実行。数秒の処理ならLambdaの15分制限にも余裕。サーバーレスで管理不要、使った分だけ課金。",
+ wrong:["EC2で常時リスナー: サーバー管理が必要でコスト高。イベント駆動にはオーバースペック","ECS/Fargate: コンテナを起動するまでの時間が無駄。数秒の処理には重すぎる","SQS+EC2ポーリング: 動作はするがLambdaに比べて構成が複雑でコスト高"]},
+
+// --- storage ---
+{cat:"storage",label:"ストレージ",color:"var(--storage)",
+ q:"法規制で7年間データを保存する必要がある。アクセスは基本的にない。最小コストで実現したい。",
+ hint:"「アクセスなし」+「最小コスト」+「7年保存」。S3のストレージクラスの中で最安なのはどれ？",
+ a:"S3 Glacier Deep Archive",
+ reason:"S3の中で最安のストレージクラス。取り出しに12時間かかるが、ほぼアクセスしないなら問題なし。S3ライフサイクルポリシーで自動移行するのがベストプラクティス。",
+ wrong:["Glacier Flexible Retrieval: Deep Archiveより高い。年1回以上のアクセスがあるなら検討するが、今回は「基本的にない」","S3 Standard-IA: アクセスが低頻度でも即時取得が必要な場合向け。7年保存の最小コストではない","EBS Snapshot: ブロックストレージのバックアップ用。長期アーカイブには不適切でコストも高い"]},
+
+{cat:"storage",label:"ストレージ",color:"var(--storage)",
+ q:"複数のEC2インスタンスから同時にアクセスできる共有ファイルシステムが必要。OSはLinux。",
+ hint:"「複数EC2から同時アクセス」「共有ファイルシステム」「Linux」。ブロック？ファイル？オブジェクト？",
+ a:"Amazon EFS",
+ reason:"NFSv4プロトコルで複数EC2から同時マウント可能。マルチAZ対応で高可用性。容量は自動拡張/縮小。",
+ wrong:["EBS: 基本的に1EC2に1ボリューム（Multi-Attachはio1/io2のみ、制約多い）。共有ファイルシステムではない","S3: オブジェクトストレージでHTTPアクセス。POSIXファイルシステムとしてマウントできない","FSx for Windows: Windows(SMB)用。LinuxならEFS"]},
+
+{cat:"storage",label:"ストレージ",color:"var(--storage)",
+ q:"オンプレミスの50TBのデータをAWSに移行したい。ネットワーク帯域は100Mbps。",
+ hint:"100Mbpsで50TBを転送すると何日かかるか計算してみて。1週間以上なら物理転送を検討。",
+ a:"AWS Snowball Edge",
+ reason:"100Mbpsで50TB転送≒46日。Snowball Edgeなら物理配送で1週間程度。ネットワーク転送で1週間以上かかるならSnow Familyが正解。",
+ wrong:["DataSync: ネットワーク経由の高速転送サービスだが、100Mbpsの帯域では50TBの転送に数週間かかる","Direct Connect: 専用線だがセットアップに数週間〜数ヶ月。すぐに移行したい場合は不適切","S3 Transfer Acceleration: インターネット経由の高速化だが、帯域制限がボトルネックなので効果薄"]},
+
+{cat:"storage",label:"ストレージ",color:"var(--storage)",
+ q:"S3のコストを自動で最適化したい。データは大量にあるがアクセスパターンが予測できない。",
+ hint:"アクセスパターンが「予測できない」場合に最適なS3ストレージクラスがある。手動管理は不要。",
+ a:"S3 Intelligent-Tiering",
+ reason:"アクセスパターンをモニタリングし、30日アクセスなし→IA、90日→Archive Instant Access、180日→Deep Archiveに自動移動。少額のモニタリング料金のみ。",
+ wrong:["ライフサイクルポリシー: 日数ベースの固定ルール。アクセスパターンが不明な場合、最適な日数を設定できない","Standard-IA: 低頻度アクセス用だが、頻繁にアクセスされるデータは課金が逆に高くなる","手動でクラス変更: 運用負荷が大きすぎる。自動化すべき"]},
+
+// --- db ---
+{cat:"db",label:"DB",color:"var(--db)",
+ q:"ユーザーのセッション情報をミリ秒以下のレイテンシーで読み書きしたい。",
+ hint:"「ミリ秒以下」「セッション情報」→キーバリューアクセスパターン。RDBが必要？",
+ a:"DynamoDB（+ DAX）またはElastiCache Redis",
+ reason:"DynamoDB: フルマネージドNoSQL、1桁msレイテンシー。DAX追加でマイクロ秒。ElastiCache: インメモリキャッシュ。単体→DynamoDB、既存RDBのキャッシュ→ElastiCache。",
+ wrong:["RDS: リレーショナルDBはミリ秒以下のレイテンシーが難しい。セッション管理にJOINは不要","Aurora: 高性能RDBだがインメモリキャッシュのレイテンシーには及ばない","S3: オブジェクトストレージで低レイテンシーのキーバリューアクセスには不向き"]},
+
+{cat:"db",label:"DB",color:"var(--db)",
+ q:"MySQLデータベースの読取負荷が高い。書込みは少ない。コストを抑えて解決したい。",
+ hint:"読取が多い＝読取を分散すればいい。書込みは少ないのでプライマリは今のままで問題ない。",
+ a:"RDS リードレプリカを追加",
+ reason:"読取トラフィックをリードレプリカに分散。非同期レプリケーション。RDSなら最大5台、Auroraなら最大15台のリードレプリカを追加可能。",
+ wrong:["Multi-AZ: フェイルオーバー用のスタンバイであり読取分散ではない。読取負荷は解決しない","インスタンスサイズアップ: スケールアップは高コスト。読取分散の方が効率的","ElastiCache追加: 効果はあるが、リードレプリカの方がシンプルでコストも抑えられる"]},
+
+{cat:"db",label:"DB",color:"var(--db)",
+ q:"Aurora MySQLデータベースの読取レイテンシーをマイクロ秒レベルまで下げたい。",
+ hint:"Aurora自体は高速だがミリ秒レベル。マイクロ秒を実現するにはインメモリのキャッシュ層が必要。",
+ a:"ElastiCache Redis をキャッシュ層として追加",
+ reason:"インメモリキャッシュでマイクロ秒の応答。頻繁に読まれるデータをRedisにキャッシュし、Auroraへの読取負荷も同時に軽減。",
+ wrong:["リードレプリカ追加: 読取分散にはなるがレイテンシーはミリ秒のまま。マイクロ秒は達成不可","Aurora Serverless: 自動スケールだがレイテンシー改善の仕組みではない","DynamoDB DAX: DynamoDB専用キャッシュ。Aurora(RDB)には使えない"]},
+
+{cat:"db",label:"パフォーマンス",color:"var(--db)",
+ q:"CloudTrailのログとVPC Flow LogsをS3に保存している。セキュリティチームが必要に応じてSQLで分析できるようにしたい。サーバー管理は不要。",
+ hint:"S3のデータをサーバーレスでSQLクエリ。使った分だけ課金。",
+ a:"Amazon Athena",
+ reason:"S3上のデータを直接SQLクエリ。サーバーレスでスキャン量課金。CloudTrail/VPC Flow Logsの分析はAthenaの定番ユースケース。Glue Data Catalogでテーブル定義を管理。",
+ wrong:["Redshift: DWHで常時稼働。アドホッククエリにはオーバースペックでコスト高","EMR: Hadoop/Sparkで大規模ETL向け。SQLの分析だけならAthenaの方がシンプル","RDSにロード: S3からRDSにデータを移す手間が必要。Athenaなら直接S3をクエリ"]},
+
+// --- network ---
+{cat:"network",label:"NW",color:"var(--network)",
+ q:"プライベートサブネットのEC2からインターネット上のAPIを呼びたい。ただしEC2へのインバウンドは許可しない。",
+ hint:"プライベートサブネットからインターネットへ出るには中継が必要。アウトバウンドのみ許可するAWSサービスは？",
+ a:"パブリックサブネットにNAT Gatewayを配置",
+ reason:"NAT GWはアウトバウンド通信を中継しつつ、インバウンド通信はブロック。プライベートサブネットのルートテーブルに0.0.0.0/0→NAT GWを追加する。",
+ wrong:["Internet Gateway直接: パブリックサブネット用。プライベートサブネットのEC2にはパブリックIPがないので使えない","NATインスタンス: 動作はするが旧式。試験ではNAT Gatewayに移行するのが正解パターン","VPCエンドポイント: AWSサービスへのプライベート接続用。インターネット上の外部APIには使えない"]},
+
+{cat:"network",label:"NW",color:"var(--network)",
+ q:"EC2からS3にデータを転送したいが、トラフィックをインターネットに出したくない。",
+ hint:"VPC内からAWSサービスへプライベートに接続する仕組みがある。S3用は無料。",
+ a:"S3用VPCゲートウェイエンドポイント",
+ reason:"VPC内からS3へプライベート接続。無料。ルートテーブルにエントリを追加するだけ。セキュリティとパフォーマンスの両方が向上する。",
+ wrong:["インターフェースエンドポイント: S3にも使えるが有料。S3/DynamoDBにはゲートウェイ型(無料)を使うべき","NAT Gateway: インターネット経由になる。「インターネットに出したくない」要件を満たさない","Direct Connect: オンプレ⇔AWSの接続用。VPC内のEC2→S3には使わない"]},
+
+{cat:"network",label:"NW",color:"var(--network)",
+ q:"Webアプリのレイテンシーをグローバルで最小化したい。静的コンテンツと動的APIの両方がある。",
+ hint:"世界中のエッジロケーションからコンテンツを配信するサービス。静的も動的も対応。",
+ a:"CloudFront（静的コンテンツキャッシュ＋動的コンテンツの最適ルーティング）",
+ reason:"エッジロケーションから静的コンテンツをキャッシュ配信。動的コンテンツもAWSバックボーンネットワーク経由で高速化。",
+ wrong:["Global Accelerator: TCP/UDPの最適ルーティングだがキャッシュなし。静的コンテンツの配信にはCloudFrontが適切","S3静的ホスティング: 静的ファイルは配信できるが動的APIには対応しない。CDNの高速化もない","Route 53レイテンシールーティング: DNS解決は最適化されるが、コンテンツ配信の高速化にはならない"]},
+
+{cat:"network",label:"NW",color:"var(--network)",
+ q:"社内の数十のVPCとオンプレミスネットワークを効率的に接続したい。現在はVPCピアリングで接続しているが管理が複雑になった。",
+ hint:"VPCピアリングは1対1。数が増えると管理が爆発する。ハブ&スポーク型の中央集約サービスがある。",
+ a:"AWS Transit Gateway",
+ reason:"Transit GWをハブとして全VPCとオンプレをスポーク接続。ルーティングを一元管理。VPCピアリングのn(n-1)/2接続問題を解決。",
+ wrong:["VPCピアリング追加: N個のVPCでN*(N-1)/2の接続が必要。推移的ルーティング不可で管理が破綻する","Direct Connect: オンプレ⇔AWSの接続用。VPC間の接続には使えない","PrivateLink: 特定サービスの一方向公開用。VPC間のフルメッシュ接続には使えない"]},
+
+{cat:"network",label:"NW",color:"var(--network)",
+ q:"自社のマイクロサービスAPIを、他のAWSアカウントのVPCにインターネットを経由せずに公開したい。",
+ hint:"「他のアカウントにプライベート公開」「一方向」「特定サービスのみ」。VPCピアリングとは違う仕組み。",
+ a:"AWS PrivateLink（エンドポイントサービス）",
+ reason:"NLBの裏にサービスを配置→エンドポイントサービスとして公開→コンシューマーVPCからインターフェースエンドポイントで接続。CIDRが重複していても接続可能。",
+ wrong:["VPCピアリング: 双方向で全通信が流れる。特定サービスだけを公開したい場合はオーバーな設計","Transit Gateway: VPC間の全通信を中央管理。1つのAPIだけを公開するには過剰","Internet経由+WAF: インターネットを経由する時点で要件（プライベート接続）を満たさない"]},
+
+{cat:"network",label:"NW",color:"var(--network)",
+ q:"オンプレミスとAWSを安定した帯域幅で接続したい。ただし接続確立まで数ヶ月待つ余裕はある。冗長性も確保したい。",
+ hint:"「安定した帯域」「数ヶ月OK」なら最適な接続方法がある。冗長性にはバックアップ回線を追加。",
+ a:"AWS Direct Connect（メイン）+ VPN（バックアップ）",
+ reason:"Direct Connectで安定帯域・低レイテンシーのメイン接続。VPNをバックアップに追加してDirect Connect障害時にフェイルオーバー。",
+ wrong:["VPN x 2本: インターネット経由なので帯域が不安定。「安定した帯域」要件を満たさない","Direct Connect x 2本: 最も冗長だがコストが非常に高い。試験では「コスト最適」ならDX+VPN","Direct Connectのみ: 冗長性なし。障害時にオンプレ⇔AWS接続が完全に途切れる"]},
+
+{cat:"network",label:"パフォーマンス",color:"var(--network)",
+ q:"リアルタイムのログデータを収集し、即座に全文検索・ダッシュボード可視化したい。",
+ hint:"リアルタイムの収集→ストリーミングサービス。全文検索+可視化→検索エンジンサービス。",
+ a:"Kinesis Data Firehose → Amazon OpenSearch Service",
+ reason:"Firehoseでログをニアリアルタイムにストリーミング配信→OpenSearchで全文検索・リアルタイムダッシュボード。Kibana(OpenSearch Dashboards)で可視化。",
+ wrong:["Athena: アドホッククエリは得意だがリアルタイム検索やダッシュボードの用途には不向き","CloudWatch Logs Insights: ログ分析はできるが全文検索やリッチなダッシュボードはOpenSearchが上","Redshift: バッチ分析(OLAP)向け。リアルタイムのログ検索には不適切"]},
+
+// --- security ---
+{cat:"security",label:"セキュリティ",color:"var(--security)",
+ q:"EC2インスタンスからRDSにアクセスする際、認証情報をコードにハードコードしたくない。パスワードも定期的に自動で変えたい。",
+ hint:"認証情報をコードに書くのは絶対NG。安全に保存+自動ローテーションできるサービスは？EC2にはどう権限を付与する？",
+ a:"AWS Secrets Manager + IAMロール",
+ reason:"EC2にIAMロールを付与→Secrets ManagerからDB認証情報をAPIで取得→RDSに接続。Secrets Managerで自動ローテーションも設定可能。",
+ wrong:["Parameter Store: シークレットは保存できるが自動ローテーション機能がない","コードに環境変数で渡す: EC2のメタデータやユーザーデータに認証情報を入れるのは安全ではない","EC2にアクセスキーを配置: 長期認証情報をインスタンスに置くのはセキュリティリスク。IAMロールを使うべき"]},
+
+{cat:"security",label:"セキュリティ",color:"var(--security)",
+ q:"S3バケットの全オブジェクトをサーバーサイドで暗号化し、暗号化キーの使用を監査したい。",
+ hint:"暗号化の「監査」がポイント。3種類のS3暗号化方式のうち、キー使用をCloudTrailで追跡できるのはどれ？",
+ a:"SSE-KMS（S3のデフォルト暗号化に設定）",
+ reason:"KMS管理キーなら、CloudTrailでキー使用の監査証跡を取得可能。いつ・誰が・どのキーを使ったか追跡できる。",
+ wrong:["SSE-S3: 最も簡単だがキー使用の監査証跡が取れない。「監査」要件があるならNG","SSE-C: 顧客がキーを提供する方式。毎回キーを送信する必要があり運用が複雑","クライアントサイド暗号化: S3に送る前に暗号化。サーバーサイド暗号化の要件を満たさない"]},
+
+{cat:"security",label:"セキュリティ",color:"var(--security)",
+ q:"SQLインジェクション攻撃からWebアプリケーションを守りたい。",
+ hint:"L7(HTTP/HTTPS)レベルでリクエストの内容を検査してブロックするサービス。ALBやCloudFrontに適用できる。",
+ a:"AWS WAF（ALBまたはCloudFrontに適用）",
+ reason:"WAFのマネージドルール(AWSManagedRulesSQLiRuleSet)でSQLインジェクションパターンを検出・ブロック。L7レベルの防御。",
+ wrong:["Shield: DDoS保護専用。SQLインジェクションのようなアプリケーション層の攻撃には対応しない","セキュリティグループ: L3/L4のIPアドレス/ポートベース。HTTPリクエストの内容は検査できない","NACL: サブネットレベルのL3/L4フィルタ。SQLインジェクションは検出できない"]},
+
+{cat:"security",label:"セキュリティ",color:"var(--security)",
+ q:"複数のAWSアカウントで開発チームがS3バケットを公開設定にできないようにしたい。",
+ hint:"「複数アカウント」で「特定の操作を禁止」。アカウントレベルのガードレールを設定するサービスは？",
+ a:"AWS Organizations + SCP",
+ reason:"SCPでパブリックアクセス関連のAPI操作を組織全体で拒否。SCPは最大権限の制限なので、IAMで許可されていてもSCPで拒否すればアクセス不可。",
+ wrong:["IAMポリシーで全ユーザーに拒否: アカウントごとに設定が必要で管理が煩雑。新アカウントの漏れリスクあり","S3 Block Public Access: アカウントレベルで有効化できるが、各アカウントで個別設定が必要","Config: 非準拠の検出はできるが、事前に防止はできない。SCPなら操作自体をブロック"]},
+
+{cat:"security",label:"セキュリティ",color:"var(--security)",
+ q:"EC2インスタンスが不正なIPアドレスと通信している疑いがある。自動的に脅威を検出したい。",
+ hint:"VPC Flow Logs/CloudTrail/DNSログを機械学習で分析して脅威を検出するサービス。有効にするだけ。",
+ a:"Amazon GuardDuty",
+ reason:"GuardDutyはVPC Flow Logs、CloudTrail、DNSログを自動分析し、不正なIP通信・暗号通貨マイニング・C&C通信等を検出。有効にするだけで設定不要。",
+ wrong:["Inspector: 脆弱性スキャン（内部のCVE検出）であり、リアルタイムの脅威検出ではない","CloudTrail: API操作の記録サービス。脅威の自動検出機能はない（Insights除く）","Macie: S3の機密データ検出専用。ネットワーク通信の脅威検出には使えない"]},
+
+{cat:"security",label:"セキュリティ",color:"var(--security)",
+ q:"S3バケットにクレジットカード番号やマイナンバーなどの個人情報が含まれていないか自動でチェックしたい。",
+ hint:"S3に特化した機密データの自動検出・分類サービスがある。MLベース。",
+ a:"Amazon Macie",
+ reason:"MacieはS3バケット内のPII（個人情報）、クレジットカード番号等の機密データをMLで自動検出・分類。データプライバシーとコンプライアンス対応。",
+ wrong:["GuardDuty: 脅威検出（不正アクセス等）であり、データの中身の分類はしない","Inspector: EC2/コンテナの脆弱性スキャン。S3のデータ内容は検査しない","Config: リソース設定のコンプライアンスチェック。S3オブジェクトの中身は見ない"]},
+
+{cat:"security",label:"セキュリティ",color:"var(--security)",
+ q:"開発者にIAMロール作成を許可したいが、自分自身より強い権限のロールを作れないように制限したい。",
+ hint:"IAMの権限で「作成できるロールの最大権限」を制限する仕組み。SCPとは違うレベルの制限。",
+ a:"IAM パーミッションバウンダリー",
+ reason:"パーミッションバウンダリーはIAMエンティティ（ユーザー/ロール）の最大有効権限を制限する。開発者がロールを作成する際、バウンダリーの範囲内の権限しか付与できない。",
+ wrong:["SCP: アカウントレベルの制限。個々の開発者の操作を細かく制御するには粒度が粗い","IAMポリシーで制限: iam:CreateRoleを許可しつつ権限の上限を設定するのはポリシーだけでは困難","Configルール: 作成後に検出はできるが、事前に防止はできない"]},
+
+{cat:"security",label:"セキュリティ",color:"var(--security)",
+ q:"EC2インスタンスにSSHポート(22)を開けずにリモートからシェルアクセスしたい。",
+ hint:"SSHを使わずにEC2にアクセスする方法がある。Systems Managerの一機能。",
+ a:"AWS Systems Manager Session Manager",
+ reason:"Session ManagerはIAMベースの認証でブラウザやCLIからEC2にシェルアクセス。SSHポートを開ける必要がなく、監査ログもCloudTrailに記録される。",
+ wrong:["SSHキーペア+SG: ポート22を開ける必要があり、セキュリティリスクになる","EC2 Instance Connect: SSHベースで一時的な公開鍵を使うが、ポート22は必要","VPN+SSH: VPN接続後にSSHする構成。複雑でポート22も結局必要"]},
+
+{cat:"security",label:"セキュリティ",color:"var(--security)",
+ q:"EBSボリュームを暗号化し、暗号化キーの管理とローテーションを自社で制御したい。",
+ hint:"EBS暗号化にはKMSを使う。キーの管理レベルは3段階あるが、「自社で制御」ならどのタイプ？",
+ a:"KMS カスタマー管理キー（CMK）でEBS暗号化",
+ reason:"カスタマー管理CMKならキーの有効化/無効化、ポリシー設定、年1回の自動ローテーションを自社で制御可能。CloudTrailでキー使用を監査。",
+ wrong:["AWS管理キー: AWSが管理するためローテーション等の制御ができない","SSE-S3: S3用の暗号化方式。EBSには使えない","CloudHSM: 完全な鍵管理だがコストと運用負荷が非常に高い。要件にFIPS 140-2 Level 3がなければ不要"]},
+
+{cat:"security",label:"セキュリティ",color:"var(--security)",
+ q:"Organizations配下の全AWSアカウントに対して、社内Active Directoryの認証情報で一回のログインでアクセスさせたい。",
+ hint:"複数AWSアカウントへのSSO（シングルサインオン）。Active Directoryとの統合も可能なサービス。",
+ a:"AWS IAM Identity Center（旧AWS SSO）",
+ reason:"IAM Identity CenterはOrganizations統合のSSOサービス。社内ADやSAML2.0対応の外部IdPと連携し、1回のログインで全アカウントにアクセス可能。",
+ wrong:["Cognito: Web/モバイルアプリのユーザー認証用。AWSマネジメントコンソールのSSO向けではない","IAMフェデレーション(SAML): アカウント個別に設定が必要。マルチアカウントの一元管理はIdentity Centerの方が適切","各アカウントにIAMユーザー作成: 管理が破綻する。パスワード管理も煩雑でセキュリティリスク"]},
+
+{cat:"security",label:"セキュリティ",color:"var(--security)",
+ q:"モバイルアプリからS3バケットにユーザーの写真をアップロードさせたい。ユーザー認証と、S3への一時的なアクセス権限が必要。",
+ hint:"モバイルアプリのユーザー認証と、AWSリソースへのアクセス権限付与を組み合わせるサービス。2つのプールを使う。",
+ a:"Cognito User Pool（認証）+ Identity Pool（AWS認証情報発行）",
+ reason:"User Poolでユーザー登録・ログイン→JWTトークン取得→Identity PoolでトークンをSTS一時認証情報に交換→S3にアップロード。",
+ wrong:["IAMユーザーをアプリに埋め込み: 長期認証情報のハードコードは絶対NG","STS AssumeRole直接: モバイルアプリから直接AssumeRoleするには事前に認証が必要。Cognitoがその認証を提供する","API Gateway+Lambda経由: 動作はするがモバイルから直接S3に上げた方が効率的。Cognitoならそれが可能"]},
+
+{cat:"security",label:"セキュリティ",color:"var(--security)",
+ q:"別のAWSアカウントのS3バケットにアクセスしたい。自アカウントのEC2インスタンスから安全に。",
+ hint:"別アカウントのリソースにアクセスする定番パターン。一時的な認証情報を使う。",
+ a:"STS AssumeRole（クロスアカウントIAMロール）",
+ reason:"対象アカウントに信頼ポリシー付きのIAMロールを作成→自アカウントのEC2(IAMロール)からAssumeRoleで一時認証情報を取得→S3にアクセス。",
+ wrong:["アクセスキーを共有: 長期認証情報の共有はセキュリティリスク。一時認証情報を使うべき","S3バケットポリシーで直接許可: 動作はするがIAMロールの方が管理しやすく、最小権限の原則にも適合","VPCピアリング: ネットワーク接続であり、S3はリージョナルサービスなのでVPCピアリングは関係ない"]},
+
+{cat:"security",label:"監視",color:"var(--mgmt)",
+ q:"「誰がセキュリティグループのルールを変更したか」を調査したい。",
+ hint:"AWS上の全API操作を記録しているサービスがある。「誰が何をしたか」の追跡。",
+ a:"AWS CloudTrail",
+ reason:"全てのAPI操作を記録。AuthorizeSecurityGroupIngress等のイベントで変更者・日時・ソースIPを特定。Insights機能で異常なAPIアクティビティも自動検出。",
+ wrong:["CloudWatch: パフォーマンス監視（CPU使用率等）であり、API操作の記録はしない","Config: リソース設定の変更履歴は見れるが「誰が」変更したかはCloudTrailの領域","VPC Flow Logs: ネットワークトラフィックの記録。API操作の記録には使えない"]},
+
+{cat:"security",label:"監視",color:"var(--mgmt)",
+ q:"EC2のメモリ使用率が80%を超えたらアラートを出したい。",
+ hint:"CloudWatchのデフォルトメトリクスにメモリは含まれない。追加で何かインストールが必要。",
+ a:"CloudWatchエージェント + CloudWatch Alarm + SNS通知",
+ reason:"メモリ使用率はデフォルトメトリクスにないため、CloudWatchエージェントのインストールが必須。エージェントがカスタムメトリクスとしてメモリを送信→Alarmで閾値監視→SNSで通知。",
+ wrong:["CloudWatch Alarmのみ: デフォルトメトリクスにメモリがないのでAlarmだけでは設定不可","EC2のモニタリングタブ: 詳細モニタリングを有効にしてもメモリは含まれない","Lambda+CloudWatch: 外部からメモリを監視することはできない。エージェントが必要"]},
+
+// --- ha ---
+{cat:"ha",label:"高可用性",color:"var(--db)",
+ q:"RDSデータベースの可用性を高めたい。リージョン内のAZ障害に備える。",
+ hint:"RDSには2つの冗長化方法がある。「可用性」ならフェイルオーバー、「読取分散」ならレプリカ。どっち？",
+ a:"RDS Multi-AZ配置",
+ reason:"同期レプリケーションで別AZにスタンバイDBを自動配置。AZ障害時に自動フェイルオーバー。RTOは通常1-2分。",
+ wrong:["リードレプリカ: 非同期レプリケーションで読取分散用。自動フェイルオーバーなし（手動でプロモート要）","Aurora: 移行すれば高可用性だが「RDSの可用性を高めたい」ならまずMulti-AZを有効化","バックアップ+リストア: RTOが数時間。AZ障害への即座の対応にはならない"]},
+
+{cat:"ha",label:"高可用性",color:"var(--db)",
+ q:"アクティブ-パッシブのDR構成を最小コストで実現したい。",
+ hint:"DR戦略は4段階(バックアップ→パイロットライト→ウォームスタンバイ→マルチサイト)。最小コストはどれ？DNSの切り替えは？",
+ a:"Route 53フェイルオーバールーティング + ヘルスチェック",
+ reason:"プライマリがダウン→ヘルスチェック失敗→自動でセカンダリに切替。最小コストならパイロットライト（コアだけ常時稼働）。",
+ wrong:["マルチサイト: 両リージョンでフル稼働なので最もコストが高い","ELBのみ: リージョン間のフェイルオーバーはELBではできない。Route 53が必要","手動DNS切替: 障害検知と切替が手動では遅すぎる。ヘルスチェック+自動切替が必須"]},
+
+{cat:"ha",label:"高可用性",color:"var(--compute)",
+ q:"Webアプリを複数AZで冗長化し、需要に応じて自動的にスケールさせたい。",
+ hint:"高可用性Webアプリの鉄板構成。トラフィック分散+自動スケーリング。",
+ a:"ALB + Auto Scaling Group（マルチAZ）",
+ reason:"2つ以上のAZにサブネット配置→ALBで分散→Auto Scalingで需要に応じて増減。ターゲット追跡スケーリングでCPU使用率等を自動調整。",
+ wrong:["NLB + Auto Scaling: HTTPのWebアプリならALBが適切。NLBはL4(TCP)用","EC2を手動で複数AZに配置: 自動スケーリングがないので需要変動に対応できない","単一AZにALB+ASG: AZ障害時に全滅する。マルチAZが必須"]},
+
+{cat:"ha",label:"高可用性",color:"var(--db)",
+ q:"Aurora MySQLデータベースをリージョン障害から保護したい。別リージョンへの切替は1分以内で行いたい。",
+ hint:"リージョン間のレプリケーションとフェイルオーバー。Auroraには専用のクロスリージョン機能がある。",
+ a:"Aurora Global Database",
+ reason:"プライマリリージョンから最大5つのセカンダリリージョンに1秒以内のレプリケーション。リージョン障害時は1分以内にセカンダリをプライマリに昇格。",
+ wrong:["クロスリージョンリードレプリカ: 手動でのプロモートが必要で数分〜数十分かかる。1分以内の要件を満たさない","RDS Multi-AZ: リージョン内のAZ障害には対応するがリージョン障害には対応しない","バックアップのクロスリージョンコピー: リストアに数時間かかる。1分以内は不可能"]},
+
+{cat:"ha",label:"高可用性",color:"var(--db)",
+ q:"DynamoDBテーブルをマルチリージョンでアクティブ-アクティブにしたい。全リージョンで読み書き可能にする。",
+ hint:"DynamoDBにはマルチリージョンのレプリケーション機能がある。アクティブ-アクティブで読み書き可能。",
+ a:"DynamoDB グローバルテーブル",
+ reason:"グローバルテーブルは複数リージョンのテーブルを自動同期。全リージョンで読み書き可能なアクティブ-アクティブ構成。通常1秒以内のレプリケーション。",
+ wrong:["DynamoDB Streams + Lambda: 手動でレプリケーションを構築する必要がある。グローバルテーブルの方がシンプル","S3クロスリージョンレプリケーション: S3用の機能。DynamoDBには使えない","Aurora Global Database: RDB用。DynamoDBのマルチリージョンにはグローバルテーブル"]},
+
+{cat:"ha",label:"高可用性",color:"var(--storage)",
+ q:"静的WebサイトをS3でホスティングしているが、世界中のユーザーへの応答速度を改善し、高可用性も確保したい。",
+ hint:"S3は高い耐久性を持つが、単一リージョン。グローバルな高速配信+セキュリティにはCDNが必要。",
+ a:"S3 + CloudFront + Route 53",
+ reason:"CloudFrontでエッジキャッシュ→世界中に高速配信。OACでS3を保護。Route 53でDNS管理+ヘルスチェック。Shield Standard(無料)でDDoS保護も自動。",
+ wrong:["S3のみ: リージョン内からの配信なので遠方のユーザーへのレイテンシーが高い","Global Accelerator: TCP/UDPの最適化用。S3静的コンテンツにはCloudFront(キャッシュあり)が適切","複数リージョンにS3レプリカ: 可能だがCloudFrontの方がシンプルでコスト効率も高い"]},
+
+// --- decouple ---
+{cat:"decouple",label:"デカップリング",color:"var(--integration)",
+ q:"注文処理システムで、注文受付と処理を疎結合にしたい。バックエンドの処理には時間がかかる。",
+ hint:"フロントエンドとバックエンドの間にバッファを置いて非同期処理する。1対1のメッセージング。",
+ a:"SQSキュー",
+ reason:"フロントエンド→SQSにメッセージ送信→バックエンドがポーリングで非同期処理。バックエンドが遅くてもフロントは即座にレスポンスを返せる。DLQで失敗メッセージを隔離。",
+ wrong:["SNS: プッシュ型の1対多配信。バックエンドが1つの場合はSQSの方が適切","直接API呼び出し: 同期処理になり、バックエンドが遅いとフロントもブロックされる","Kinesis: リアルタイムストリーミング向け。単純なキュー処理にはオーバースペック"]},
+
+{cat:"decouple",label:"デカップリング",color:"var(--integration)",
+ q:"1つの注文イベントで、在庫更新・メール通知・分析記録の3つの処理を同時に実行したい。各処理は独立して失敗・リトライできるようにしたい。",
+ hint:"1対多の配信。各処理が独立して動くためには、配信後にそれぞれのキューに入れるパターン。",
+ a:"SNS + SQS ファンアウトパターン",
+ reason:"SNSトピックにパブリッシュ→3つのSQSキューがサブスクライブ→各キューの背後で独立した処理。各処理が独立して失敗・リトライ可能。",
+ wrong:["SQSのみ: 1対1配信なので3つの処理に同時配信できない","Lambda1つで3処理: 1つのLambdaに3処理を入れると、1つ失敗で全部やり直しになる","EventBridge: イベントルーティングには使えるが、SQSによるバッファリング+リトライの信頼性がない"]},
+
+{cat:"decouple",label:"デカップリング",color:"var(--integration)",
+ q:"IoTデバイスから毎秒数千件のセンサーデータを受信し、リアルタイムで分析しつつS3にも保存したい。",
+ hint:"「毎秒数千件」「リアルタイム」→ストリーミングデータ。SQSでは処理しきれない規模。S3への配信も考慮。",
+ a:"Kinesis Data Streams（リアルタイム分析）+ Kinesis Data Firehose（S3保存）",
+ reason:"Data Streamsでリアルタイム処理（Lambda/カスタムアプリ）。Firehoseでニアリアルタイム(60秒)にS3へ自動配信。両方を並行して利用可能。",
+ wrong:["SQS: メッセージキューは大量ストリーミングデータの処理に最適化されていない。順序保証やデータ保持期間も制限的","SNS: プッシュ配信で大量データのバッファリングや分析には不向き","Direct Put to S3: リアルタイム分析ができない。分析とストレージを同時に実現するにはKinesisが必要"]},
+
+// --- cost ---
+{cat:"cost",label:"コスト",color:"var(--cost)",
+ q:"開発環境のEC2インスタンスは平日9時〜18時だけ使う。コストを最適化したい。",
+ hint:"使わない時間帯はインスタンスを止めればいい。定期的なスケジュールでスケールする方法は？",
+ a:"EC2 Auto Scalingのスケジュールスケーリング",
+ reason:"平日9時にスケールアウト(希望台数を設定)→18時にスケールイン(0台)。使った時間分だけオンデマンド課金。",
+ wrong:["リザーブド: 24/365稼働向け。平日9-18時だけならオンデマンドの方が安い","Lambda: EC2で動いているアプリをLambdaに移行するにはアーキテクチャ変更が必要","Savings Plans: ある程度の効果はあるが、停止する方がコスト削減効果が大きい"]},
+
+{cat:"cost",label:"コスト",color:"var(--cost)",
+ q:"EC2インスタンスが過剰なスペックで動いている疑いがある。適切なインスタンスタイプを知りたい。",
+ hint:"MLベースでEC2の使用パターンを分析し、最適なインスタンスタイプを推奨するサービスがある。",
+ a:"AWS Compute Optimizer",
+ reason:"CloudWatchメトリクス(CPU/メモリ/ネットワーク)を14日以上分析し、最適なインスタンスタイプを推奨。コスト削減額の見積もりも提示。",
+ wrong:["Trusted Advisor: ベストプラクティスの全般的チェック。インスタンスタイプの詳細な推奨はCompute Optimizerの方が精度が高い","Cost Explorer: コスト分析・可視化ツール。リソースの最適化推奨はCompute Optimizerの担当","手動でCloudWatchを見る: 可能だがCompute Optimizerの方がMLベースで網羅的"]},
+
+{cat:"cost",label:"コスト",color:"var(--cost)",
+ q:"S3に大量のログデータがある。30日間は頻繁にアクセスするが、その後は年に1回程度。最小コストで管理したい。",
+ hint:"時間経過に応じてストレージクラスを自動で変える仕組みがS3にある。",
+ a:"S3ライフサイクルポリシー（30日後にGlacier Flexible Retrievalに移行）",
+ reason:"ライフサイクルポリシーで30日後にGlacier Flexible Retrieval(年1-2回アクセス)に自動移行。さらに365日後にDeep Archiveへ移行するルールも追加可能。",
+ wrong:["Intelligent-Tiering: アクセスパターンが「予測できない」場合向け。今回は「30日後に低頻度」と明確なので固定ルールの方がシンプル","手動でクラス変更: 運用負荷が大きい。ライフサイクルポリシーで自動化すべき","全てStandardのまま: 最もコストが高い。アクセスしないデータにStandard料金を払い続けるのは無駄"]},
+
+{cat:"cost",label:"コスト",color:"var(--cost)",
+ q:"Convertible RIとStandard RI、どちらを選ぶべきか。ワークロードは安定しているが、将来インスタンスファミリーを変更する可能性がある。",
+ hint:"Standard=変更不可で割引大、Convertible=変更可で割引小。将来の変更可能性がカギ。",
+ a:"Convertible RI",
+ reason:"インスタンスファミリー・OS・テナンシーの変更が可能。割引率はStandard(最大72%)より低い(最大66%)が、将来の柔軟性を確保できる。",
+ wrong:["Standard RI: 割引は大きいが変更不可。ファミリー変更が必要になった場合、RIが無駄になるリスク","Savings Plans: より柔軟だが、問題文が「RIのどちらか」と聞いているので正確にはConvertible RI","オンデマンド: 柔軟だが割引なし。安定ワークロードにはRIの方がコスト効率が良い"]},
+
+// --- migrate ---
+{cat:"migrate",label:"移行",color:"var(--storage)",
+ q:"オンプレミスのWindowsファイルサーバー(SMB)をAWSに段階的に移行したい。移行中もオンプレミスからのアクセスが必要。",
+ hint:"移行中はハイブリッドアクセスが必要→ローカルキャッシュ付きのブリッジサービス。移行完了後はAWSネイティブのWindows FSに切替。",
+ a:"AWS Storage Gateway (File GW) → 最終的にFSx for Windows File Server",
+ reason:"段階1: File Gatewayでオンプレ→S3に同期（ローカルキャッシュで通常通りアクセス可能）。段階2: 移行完了後、FSx for Windows File Server（SMB+AD統合）に切替。",
+ wrong:["直接FSx: 移行中のオンプレアクセスが確保できない","DataSync: 一括転送/定期同期向け。移行中のリアルタイムアクセスには対応しない","EFS: Linux(NFS)用。Windows(SMB)のファイルサーバーには使えない"]},
+
+// --- serverless ---
+{cat:"serverless",label:"サーバーレス",color:"var(--compute)",
+ q:"REST APIバックエンドを完全サーバーレスで構築したい。認証機能も必要。",
+ hint:"サーバーレスの定番3点セット。認証はAWSのマネージドサービスで統合。",
+ a:"API Gateway + Lambda + DynamoDB（認証: Cognito）",
+ reason:"API GWでリクエスト受付→Lambdaで処理→DynamoDBにデータ保存。全てフルマネージド、自動スケーリング、使った分だけ課金。Cognito User Poolで認証。",
+ wrong:["ALB+EC2+RDS: 動作するがサーバーレスではない。EC2/RDSの管理が必要","API GW+Lambda+RDS: RDSはサーバーレスではない（Aurora Serverlessなら可だが通常RDSは不可）","AppSync+Lambda: GraphQL APIなら正解だが、REST APIならAPI Gatewayが適切"]},
+
+{cat:"serverless",label:"サーバーレス",color:"var(--compute)",
+ q:"複数のLambda関数を順番に実行するワークフローを構築したい。途中で条件分岐やエラーハンドリングも必要。",
+ hint:"Lambda内でLambdaを呼ぶのはアンチパターン。ワークフローを管理する専用サービスがある。",
+ a:"AWS Step Functions",
+ reason:"ステートマシンでLambda関数の実行順序・条件分岐・並列実行・エラーハンドリングを宣言的に定義。Visual Workflowで可視化も可能。",
+ wrong:["Lambda内でLambda呼び出し: アンチパターン。タイムアウト・エラーハンドリング・リトライが困難","SQS→Lambda連鎖: 順序は制御できるが条件分岐やエラーハンドリングが複雑","EventBridge: イベントルーティングは得意だがワークフローの状態管理はStep Functionsの担当"]},
+];
+
+// --- category config ---
+const catConfig = {
+  all:        {label:"すべて"},
+  compute:    {label:"コンピュート"},
+  storage:    {label:"ストレージ"},
+  db:         {label:"DB"},
+  network:    {label:"NW"},
+  security:   {label:"セキュリティ"},
+  ha:         {label:"高可用性"},
+  decouple:   {label:"デカップリング"},
+  cost:       {label:"コスト"},
+  migrate:    {label:"移行"},
+  serverless: {label:"サーバーレス"},
+};
+
+let currentFilter = 'all';
+let states = {}; // idx -> 0,1,2
+
+// Fisher-Yates shuffle
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function getFiltered() {
+  if (currentFilter === 'all') return scenarios;
+  return scenarios.filter(s => s.cat === currentFilter);
+}
+
+function updateCounter() {
+  const filtered = getFiltered();
+  const answered = filtered.filter((s) => (states[scenarios.indexOf(s)] || 0) >= 2).length;
+  document.getElementById('scoreCount').textContent = answered;
+  document.getElementById('totalCount').textContent = filtered.length;
+}
+
+function buildTabs() {
+  const container = document.getElementById('tabContainer');
+  container.innerHTML = '';
+  Object.keys(catConfig).forEach(cat => {
+    const count = cat === 'all' ? scenarios.length : scenarios.filter(s => s.cat === cat).length;
+    if (cat !== 'all' && count === 0) return;
+    const btn = document.createElement('button');
+    btn.className = 'tab' + (cat === currentFilter ? ' active' : '');
+    btn.innerHTML = catConfig[cat].label + '<span class="tab-count">(' + count + ')</span>';
+    btn.onclick = () => {
+      currentFilter = cat;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    };
+    container.appendChild(btn);
+  });
+}
+
+function render() {
+  const container = document.getElementById('scenarioContainer');
+  container.innerHTML = '';
+  const filtered = getFiltered();
+  filtered.forEach((s, displayIdx) => {
+    const idx = scenarios.indexOf(s);
+    const state = states[idx] || 0;
+    const card = document.createElement('div');
+    card.className = 'scenario';
+    card.dataset.cat = s.cat;
+    card.dataset.state = state;
+
+    // build wrong list
+    let wrongHtml = '';
+    if (s.wrong && s.wrong.length) {
+      wrongHtml = '<ul>' + s.wrong.map(w => {
+        const parts = w.split(': ');
+        if (parts.length >= 2) {
+          return '<li><strong>' + parts[0] + ':</strong> ' + parts.slice(1).join(': ') + '</li>';
+        }
+        return '<li>' + w + '</li>';
+      }).join('') + '</ul>';
+    }
+
+    // prompt text
+    let promptText = '';
+    if (state === 0) promptText = '\uD83D\uDC46 クリックでヒント表示';
+    else if (state === 1) promptText = '\uD83D\uDC46 クリックで答えを表示';
+
+    card.innerHTML =
+      '<div class="scenario-header">' +
+        '<span class="scenario-cat" style="background:' + s.color + '22;color:' + s.color + '">' + s.label + '</span>' +
+        '<span class="scenario-num">#' + (displayIdx + 1) + '</span>' +
+      '</div>' +
+      '<div class="question">' + escapeHtml(s.q) + '</div>' +
+      (state < 2 ? '<div class="click-prompt">' + promptText + '</div>' : '') +
+      '<div class="hint-box" style="display:' + (state >= 1 ? 'block' : 'none') + '">' +
+        '<div class="hint-label">考え方のポイント</div>' +
+        escapeHtml(s.hint) +
+      '</div>' +
+      '<div class="answer" style="display:' + (state >= 2 ? 'block' : 'none') + '">' +
+        '<div class="answer-title">正解</div>' +
+        '<div class="answer-service">' + escapeHtml(s.a) + '</div>' +
+        '<div class="answer-reason">' + escapeHtml(s.reason) + '</div>' +
+      '</div>' +
+      '<div class="wrong" style="display:' + (state >= 2 ? 'block' : 'none') + '">' +
+        '<div class="wrong-title">なぜ他はダメか</div>' +
+        wrongHtml +
+      '</div>';
+
+    card.addEventListener('click', () => {
+      const cur = states[idx] || 0;
+      if (cur >= 2) return;
+      states[idx] = cur + 1;
+      render();
+    });
+
+    container.appendChild(card);
+  });
+  updateCounter();
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function shuffleAll() {
+  shuffle(scenarios);
+  render();
+}
+
+function resetAll() {
+  states = {};
+  render();
+}
+
+buildTabs();
+render();
+</script>
+
+</body>
+</html>
